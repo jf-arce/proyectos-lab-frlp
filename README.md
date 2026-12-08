@@ -39,6 +39,9 @@ DB_PASSWORD=postgres
 DB_NAME=lab_frlp
 ```
 
+El frontend no necesita `.env`: apunta por defecto a `http://localhost:3000/api`. Solo creá
+`frontend/.env` (ver `frontend/.env.example`) si corrés el backend en otro puerto o host.
+
 Iniciar servidores (terminales separadas):
 
 ```bash
