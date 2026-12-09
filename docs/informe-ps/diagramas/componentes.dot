@@ -1,0 +1,19 @@
+digraph componentes {
+  graph [fontname="Liberation Serif", dpi=220, bgcolor=white, pad=0.15];
+  node [fontname="Liberation Serif", fontsize=12, shape=box, color="#0E4680", penwidth=1.2, style="filled", fillcolor=white];
+  edge [fontname="Liberation Serif", fontsize=10, color="#333333", arrowsize=0.7];
+  rankdir=TB; nodesep=0.2; ranksep=0.4; compound=true;
+  subgraph cluster_front { label="Frontend (SPA)"; fontname="Liberation Serif"; color="#999999";
+    rutas [label="Rutas por rol\ny PrivateRoute"]; paginas [label="Páginas y layouts"]; ctx [label="Contexts\n(sesión, perfil,\nnotificaciones)"]; serv [label="Services\n(cliente HTTP)"];
+    rutas -> paginas; paginas -> ctx; paginas -> serv; ctx -> serv;
+  }
+  subgraph cluster_back { label="Backend (módulos NestJS)"; fontname="Liberation Serif"; color="#999999";
+    auth [label="auth"]; alumno [label="alumno"]; resp [label="responsable-\nlaboratorio"]; lab [label="laboratorio"]; skills [label="skills"];
+    proy [label="proyectos\n(incluye matching)"]; post [label="postulaciones"]; notif [label="notifications"]; users [label="users"];
+    {rank=same; auth; proy; post}
+    {rank=same; users; resp; lab; skills; alumno; notif}
+    auth -> users; auth -> alumno; auth -> resp; alumno -> skills; proy -> skills; post -> alumno;
+    post -> notif [label=" eventos ", style=dashed]; resp -> lab [style=invis];
+  }
+  serv -> auth [label=" API REST ", lhead=cluster_back, ltail=cluster_front, minlen=2];
+}

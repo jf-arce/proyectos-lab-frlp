@@ -1,0 +1,33 @@
+@startuml
+skinparam dpi 220
+skinparam defaultFontName "Liberation Serif"
+skinparam shadowing false
+skinparam defaultFontSize 17
+skinparam sequence {
+ ArrowColor #333333
+ LifeLineBorderColor #0E4680
+ ParticipantBorderColor #0E4680
+ ParticipantBackgroundColor white
+ ActorBorderColor #0E4680
+}
+actor Alumno
+participant "SPA" as S
+participant "Postulaciones\nController" as C
+participant "Postulaciones\nService" as P
+database "PostgreSQL" as D
+participant "Notifications\nListener" as L
+Alumno -> S : Postularse ahora
+S -> C : POST /projects/:id/apply (JWT)
+C -> C : JwtAuthGuard y RolesGuard
+C -> P : postular(proyectoId, usuarioId)
+P -> D : buscar proyecto, alumno y postulación previa
+D --> P : datos
+P -> P : validar estado, fecha, duplicado y cupo
+P -> D : insertar postulación PENDIENTE
+P ->> L : evento POSTULACION_CREADA
+P --> C : postulación
+C --> S : 201 Created
+S --> Alumno : confirmación
+L -> D : buscar responsables del laboratorio
+L -> D : crear una notificación por responsable
+@enduml

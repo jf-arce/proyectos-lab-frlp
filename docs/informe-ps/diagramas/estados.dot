@@ -1,0 +1,15 @@
+digraph estados {
+  graph [fontname="Liberation Serif", dpi=220, bgcolor=white, pad=0.15];
+  node [fontname="Liberation Serif", fontsize=12, shape=box, color="#0E4680", penwidth=1.2, style="filled", fillcolor=white];
+  edge [fontname="Liberation Serif", fontsize=10, color="#333333", arrowsize=0.7];
+  rankdir=LR; nodesep=0.5; ranksep=0.9;
+  node [style="rounded,filled"];
+  ini [shape=circle, style=filled, fillcolor=black, label="", width=0.18];
+  p [label="PENDIENTE"]; r [label="EN_REVISION"]; a [label="ACEPTADA", peripheries=2]; x [label="RECHAZADA", peripheries=2];
+  fin [shape=doublecircle, label="", width=0.14, style=filled, fillcolor=black];
+  ini -> p [label=" postular "];
+  p -> r [label=" revisar "];
+  p -> a [label=" aceptar (hay cupo) "]; r -> a [label=" aceptar (hay cupo) "];
+  p -> x [label=" rechazar "]; r -> x [label=" rechazar "];
+  p -> fin [label=" retirar ", style=dashed]; r -> fin [label=" retirar ", style=dashed];
+}
