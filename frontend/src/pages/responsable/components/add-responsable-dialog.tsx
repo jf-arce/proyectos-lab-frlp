@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { UserPlus } from 'lucide-react';
 import { authService } from '@/services/auth';
-import { Role } from '@/types/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -40,7 +39,7 @@ interface AddResponsableDialogProps {
 }
 
 export function AddResponsableDialog({ open, onOpenChange }: AddResponsableDialogProps) {
-  const { user } = useAuth();
+  const { token } = useAuth();
   
   const form = useForm<FormValues>({
     resolver: standardSchemaResolver(schema),
@@ -54,17 +53,13 @@ export function AddResponsableDialog({ open, onOpenChange }: AddResponsableDialo
   });
 
   async function onSubmit(values: FormValues) {
-    if (!user?.laboratorioId) {
-      toast.error('No se pudo identificar el laboratorio');
+    if (!token) {
+      toast.error('No hay una sesión activa');
       return;
     }
 
     try {
-      await authService.register({
-        ...values,
-        rol: Role.RESPONSABLE_LABORATORIO,
-        laboratorioId: user.laboratorioId,
-      });
+      await authService.registerResponsable(token, values);
       toast.success('Nuevo responsable registrado correctamente.');
       form.reset();
       onOpenChange(false);

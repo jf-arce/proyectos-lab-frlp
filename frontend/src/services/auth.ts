@@ -1,7 +1,15 @@
 import { API_URL } from '@/lib/api';
-import type { AuthResponse, RegisterDto } from '@/types/auth';
+import type {
+  AuthResponse,
+  RegisterDto,
+  RegisterResponsableDto,
+} from '@/types/auth';
 
-async function request<T>(path: string, body: unknown): Promise<T> {
+async function request<T>(
+  path: string,
+  body: unknown,
+  token?: string,
+): Promise<T> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10_000);
 
@@ -9,7 +17,10 @@ async function request<T>(path: string, body: unknown): Promise<T> {
   try {
     res = await fetch(`${API_URL}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
       body: JSON.stringify(body),
       signal: controller.signal,
     });
@@ -39,6 +50,14 @@ export const authService = {
 
   register(dto: RegisterDto) {
     return request<AuthResponse>('/auth/register', dto);
+  },
+
+  registerResponsable(token: string, dto: RegisterResponsableDto) {
+    return request<{ id: string; email: string }>(
+      '/auth/responsables',
+      dto,
+      token,
+    );
   },
 
   refreshTokens(refreshToken: string) {

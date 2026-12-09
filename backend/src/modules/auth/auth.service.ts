@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   Injectable,
-  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -16,6 +15,7 @@ import { AlumnoService } from '@/modules/alumno/alumno.service';
 import { ResponsableLaboratorioService } from '@/modules/responsable-laboratorio/responsable-laboratorio.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { CreateResponsableUserDto } from './dto/create-responsable-user.dto';
 import { RefreshToken } from './entities/refresh-token.entity';
 
 const BCRYPT_SALT_ROUNDS = 10;
@@ -34,78 +34,60 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto): Promise<{ accessToken: string }> {
-    const emailTaken = await this.usersService.emailExists(dto.email);
-    if (emailTaken) {
-      throw new BadRequestException('El email ya está registrado');
-    }
-
+    await this.assertEmailAvailable(dto.email);
     const hashedPassword = await hash(dto.password, BCRYPT_SALT_ROUNDS);
 
-    const queryRunner = this.dataSource.createQueryRunner();
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
+    const user = await this.dataSource.transaction(async (manager) => {
+      const created = await this.usersService.create(
+        dto.email,
+        hashedPassword,
+        UserRole.ALUMNO,
+        manager,
+      );
+      await this.alumnoService.create(
+        created.id,
+        {
+          nombre: dto.nombre,
+          apellido: dto.apellido,
+          legajo: dto.legajo,
+          anioEnCurso: dto.anioEnCurso,
+        },
+        manager,
+      );
+      return created;
+    });
 
-    try {
+    const accessToken = this.signAccessToken(
+      user.id,
+      user.email,
+      user.rol,
+      dto.nombre,
+      dto.apellido,
+    );
+    return { accessToken };
+  }
+
+  async registerResponsable(
+    dto: CreateResponsableUserDto,
+    laboratorioId: string,
+  ): Promise<{ id: string; email: string }> {
+    await this.assertEmailAvailable(dto.email);
+    const hashedPassword = await hash(dto.password, BCRYPT_SALT_ROUNDS);
+
+    return this.dataSource.transaction(async (manager) => {
       const user = await this.usersService.create(
         dto.email,
         hashedPassword,
-        dto.rol,
-        queryRunner.manager,
+        UserRole.RESPONSABLE_LABORATORIO,
+        manager,
       );
-
-      let laboratorioId: string | undefined;
-
-      if (dto.rol === UserRole.ALUMNO) {
-        await this.alumnoService.create(
-          user.id,
-          {
-            nombre: dto.nombre,
-            apellido: dto.apellido,
-            legajo: dto.legajo!,
-            anioEnCurso: dto.anioEnCurso!,
-          },
-          queryRunner.manager,
-        );
-      } else {
-        const laboratorioExists = await queryRunner.manager
-          .getRepository('laboratorio')
-          .findOne({ where: { id: dto.laboratorioId } });
-
-        if (!laboratorioExists) {
-          throw new NotFoundException(
-            `Laboratorio con id ${dto.laboratorioId!} no encontrado`,
-          );
-        }
-
-        await this.responsableService.create(
-          user.id,
-          {
-            nombre: dto.nombre,
-            apellido: dto.apellido,
-            laboratorioId: dto.laboratorioId!,
-          },
-          queryRunner.manager,
-        );
-        laboratorioId = dto.laboratorioId;
-      }
-
-      await queryRunner.commitTransaction();
-
-      const accessToken = this.signAccessToken(
+      await this.responsableService.create(
         user.id,
-        user.email,
-        user.rol,
-        dto.nombre,
-        dto.apellido,
-        laboratorioId,
+        { nombre: dto.nombre, apellido: dto.apellido, laboratorioId },
+        manager,
       );
-      return { accessToken };
-    } catch (err) {
-      await queryRunner.rollbackTransaction();
-      throw err;
-    } finally {
-      await queryRunner.release();
-    }
+      return { id: user.id, email: user.email };
+    });
   }
 
   async login(
@@ -188,6 +170,12 @@ export class AuthService {
     }
 
     throw new UnauthorizedException('Refresh token inválido');
+  }
+
+  private async assertEmailAvailable(email: string): Promise<void> {
+    if (await this.usersService.emailExists(email)) {
+      throw new BadRequestException('El email ya está registrado');
+    }
   }
 
   private async getLaboratorioId(

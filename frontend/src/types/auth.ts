@@ -13,10 +13,15 @@ export interface AuthResponse {
 export interface RegisterDto {
   email: string;
   password: string;
-  rol: Role;
   nombre: string;
   apellido: string;
-  legajo?: string;
-  anioEnCurso?: number;
-  laboratorioId?: string;
+  legajo: string;
+  anioEnCurso: number;
+}
+
+export interface RegisterResponsableDto {
+  email: string;
+  password: string;
+  nombre: string;
+  apellido: string;
 }
