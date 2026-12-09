@@ -10,8 +10,6 @@ export function AppProviders({ children }: AppProvidersProps) {
   const { token } = useAuth();
 
   return (
-    <NotificationsProvider token={token}>
-      {children}
-    </NotificationsProvider>
+    <NotificationsProvider token={token}>{children}</NotificationsProvider>
   );
 }

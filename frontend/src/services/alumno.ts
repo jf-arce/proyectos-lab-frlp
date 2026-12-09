@@ -47,7 +47,10 @@ export const alumnoService = {
     return res.json();
   },
 
-  async updateMyProfile(dto: UpdateAlumnoDto, token: string): Promise<AlumnoProfile> {
+  async updateMyProfile(
+    dto: UpdateAlumnoDto,
+    token: string,
+  ): Promise<AlumnoProfile> {
     const res = await fetch(`${API_URL}/profile/me`, {
       method: 'PUT',
       headers: {
@@ -57,7 +60,9 @@ export const alumnoService = {
       body: JSON.stringify(dto),
     });
     if (!res.ok) {
-      const error = await res.json().catch(() => ({ message: 'Error al actualizar el perfil' }));
+      const error = await res
+        .json()
+        .catch(() => ({ message: 'Error al actualizar el perfil' }));
       throw new Error(error.message ?? 'Error al actualizar el perfil');
     }
     return res.json();

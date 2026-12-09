@@ -1,8 +1,33 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
-import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  ForbiddenException,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Request } from 'express';
+import { UserRole } from '@/modules/users/entities/user.entity';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { CreateResponsableUserDto } from './dto/create-responsable-user.dto';
+import { JwtAuthGuard } from './jwt-auth.guard';
+import { RolesGuard } from './roles.guard';
+import { Roles } from './roles.decorator';
+
+interface AuthenticatedRequest extends Request {
+  user: { laboratorioId?: string };
+}
 
 @ApiTags('auth')
 @Controller('auth')
@@ -10,7 +35,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  @ApiOperation({ summary: 'Registrar un nuevo usuario' })
+  @ApiOperation({ summary: 'Registrar un nuevo alumno' })
   @ApiResponse({
     status: 201,
     description: 'Usuario registrado. Retorna el access token.',
@@ -21,6 +46,30 @@ export class AuthController {
   })
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
+  }
+
+  @Post('responsables')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.RESPONSABLE_LABORATORIO)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Dar de alta otro responsable en el laboratorio propio',
+  })
+  @ApiResponse({ status: 201, description: 'Responsable creado.' })
+  @ApiResponse({
+    status: 400,
+    description: 'Email ya registrado o datos inválidos.',
+  })
+  @ApiResponse({ status: 403, description: 'No tiene permisos.' })
+  registerResponsable(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: CreateResponsableUserDto,
+  ) {
+    const { laboratorioId } = req.user;
+    if (!laboratorioId) {
+      throw new ForbiddenException('El usuario no tiene un laboratorio');
+    }
+    return this.authService.registerResponsable(dto, laboratorioId);
   }
 
   @Post('login')

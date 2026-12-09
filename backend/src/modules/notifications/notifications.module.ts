@@ -10,7 +10,11 @@ import { Notificacion } from './entities/notificacion.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Notificacion, Postulacion, ResponsableLaboratorio]),
+    TypeOrmModule.forFeature([
+      Notificacion,
+      Postulacion,
+      ResponsableLaboratorio,
+    ]),
   ],
   controllers: [NotificationsController],
   providers: [NotificationsService, NotificationsListener, EmailService],

@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { UserPlus } from 'lucide-react';
 import { authService } from '@/services/auth';
-import { Role } from '@/types/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -56,7 +55,6 @@ export function RegisterForm() {
     try {
       await authService.register({
         ...values,
-        rol: Role.ALUMNO,
         anioEnCurso: Number(values.anioEnCurso),
       });
       toast.success('Cuenta creada correctamente. Ya podés iniciar sesión.');

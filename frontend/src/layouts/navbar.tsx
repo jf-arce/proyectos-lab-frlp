@@ -1,4 +1,4 @@
-import { ChevronDown, Moon, Sun, UserPlus } from 'lucide-react';
+import { ChevronDown, Moon, Sun } from 'lucide-react';
 import { Link, NavLink } from 'react-router';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,10 +18,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
-import { AddResponsableDialog } from '@/pages/responsable/components/add-responsable-dialog';
 import { NotificationsDropdown } from '@/components/notifications-dropdown';
-import { Role } from '@/types/auth';
 
 const alumnoNavLinks = [
   { to: '/alumno/dashboard', label: 'Inicio' },
@@ -29,30 +26,17 @@ const alumnoNavLinks = [
   { to: '/alumno/postulaciones', label: 'Mis Postulaciones' },
 ];
 
-const responsableNavLinks = [
-  { to: '/responsable/dashboard', label: 'Inicio' },
-  { to: '/responsable/proyectos', label: 'Mis Proyectos' },
-];
-
 export function Navbar() {
   const { user, logout } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
-  const [isAddResponsableOpen, setIsAddResponsableOpen] = useState(false);
   const initials = user
     ? (user.nombre[0] + user.apellido[0]).toUpperCase()
     : '?';
-
-  // Determinar rol del usuario
-  const isAlumno = user?.role === Role.ALUMNO;
-  const isResponsable = user?.role === Role.RESPONSABLE_LABORATORIO;
 
   // No mostrar navbar si es alumno en onboarding
   // Nota: Para alumnos, el onboarding se detecta cuando no tienen perfil completo
   // Por ahora asumimos que si tienen usuario, completaron el onboarding
   if (!user) return;
-
-  // Seleccionar links según el rol
-  const navLinks = isAlumno ? alumnoNavLinks : isResponsable ? responsableNavLinks : [];
 
   return (
     <header className="sticky top-0 z-50 bg-card/80 backdrop-blur-sm shadow-nav border-b border-border/40">
@@ -69,7 +53,7 @@ export function Navbar() {
           </div>
 
           <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map(({ to, label }) => (
+            {alumnoNavLinks.map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -112,10 +96,6 @@ export function Navbar() {
                 <Link to="/alumno/postulaciones">
                   <DropdownMenuItem>Mis postulaciones</DropdownMenuItem>
                 </Link>
-                <DropdownMenuItem onClick={() => setIsAddResponsableOpen(true)}>
-                  <UserPlus className="mr-2 size-4" />
-                  Agregar responsable
-                </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuSub>
@@ -151,10 +131,6 @@ export function Navbar() {
           </DropdownMenu>
         </div>
       </div>
-      <AddResponsableDialog
-        open={isAddResponsableOpen}
-        onOpenChange={setIsAddResponsableOpen}
-      />
     </header>
   );
 }

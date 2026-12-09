@@ -72,7 +72,7 @@ export class PostulacionesController {
   @ApiResponse({
     status: 400,
     description:
-      'Estado inválido (no se puede volver a PENDIENTE ni modificar una postulación ya resuelta).',
+      'Estado inválido (no se puede volver a PENDIENTE ni modificar una postulación ya resuelta) o sin cupos para aceptar.',
   })
   updateApplicationStatus(
     @Req() req: AuthenticatedRequest,
@@ -139,7 +139,8 @@ export class PostulacionesController {
   })
   @ApiResponse({
     status: 400,
-    description: 'El proyecto no está activo o no tiene cupos disponibles.',
+    description:
+      'El proyecto no está activo, venció su convocatoria o no tiene cupos.',
   })
   @ApiResponse({
     status: 409,

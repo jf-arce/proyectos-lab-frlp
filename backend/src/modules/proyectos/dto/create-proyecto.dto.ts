@@ -1,12 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
+  IsDateString,
   IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
   Min,
+  ValidateIf,
 } from 'class-validator';
 
 export class CreateProyectoDto {
@@ -41,7 +43,8 @@ export class CreateProyectoDto {
   duracion?: string;
 
   @ApiPropertyOptional({ example: '2024-12-31' })
-  @IsString()
+  @ValidateIf((_, value) => value !== '')
+  @IsDateString()
   @IsOptional()
   fechaCierre?: string;
 }

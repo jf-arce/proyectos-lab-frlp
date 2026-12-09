@@ -167,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     const storedRefreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
     if (storedRefreshToken) {
-      await authService.logout(storedRefreshToken).catch(() => { });
+      await authService.logout(storedRefreshToken).catch(() => {});
     }
     clearSession();
     navigate('/login', { replace: true });

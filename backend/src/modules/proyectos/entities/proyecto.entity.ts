@@ -48,7 +48,7 @@ export class Proyecto {
 
   @ApiProperty({ example: '2024-12-31' })
   @Column({ type: 'date', nullable: true, name: 'fecha_cierre' })
-  fechaCierre!: Date | null;
+  fechaCierre!: string | null;
 
   @ApiProperty({ type: () => Laboratorio })
   @ManyToOne(() => Laboratorio, { eager: true })

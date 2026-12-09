@@ -55,7 +55,9 @@ export class AlumnoService {
   async findById(id: string): Promise<Alumno> {
     const alumno = await this.alumnoRepository.findOne({
       where: { id },
-      relations: ['usuario'],
+      relations: { usuario: true, skills: true },
+      // del usuario solo se expone el email: nunca el hash de la contraseña
+      select: { usuario: { id: true, email: true } },
     });
     if (!alumno) {
       throw new NotFoundException('Alumno no encontrado');

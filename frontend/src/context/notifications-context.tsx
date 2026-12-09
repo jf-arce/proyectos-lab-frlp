@@ -11,16 +11,19 @@ export interface NotificationsContextType {
   refetch: () => Promise<void>;
 }
 
-export const NotificationsContext = createContext<NotificationsContextType | undefined>(
-  undefined,
-);
+export const NotificationsContext = createContext<
+  NotificationsContextType | undefined
+>(undefined);
 
 interface NotificationsProviderProps {
   children: React.ReactNode;
   token: string | null;
 }
 
-export function NotificationsProvider({ children, token }: NotificationsProviderProps) {
+export function NotificationsProvider({
+  children,
+  token,
+}: NotificationsProviderProps) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,8 +33,8 @@ export function NotificationsProvider({ children, token }: NotificationsProvider
     if (!token) return;
 
     try {
-      setError(null);
       const data = await notificationsService.getAll(token);
+      setError(null);
       setNotifications(data);
     } catch (err) {
       console.error('Error fetching notifications:', err);
@@ -44,7 +47,10 @@ export function NotificationsProvider({ children, token }: NotificationsProvider
       if (!token) return;
 
       try {
-        const updated = await notificationsService.markAsRead(notificationId, token);
+        const updated = await notificationsService.markAsRead(
+          notificationId,
+          token,
+        );
         setNotifications((prev) =>
           prev.map((n) => (n.id === notificationId ? updated : n)),
         );
@@ -66,18 +72,15 @@ export function NotificationsProvider({ children, token }: NotificationsProvider
     }
   }, [token]);
 
-  // Cargar notificaciones al montar
+  // Cargar al montar y actualizar cada 30 segundos
   useEffect(() => {
-    fetchNotifications();
-  }, [fetchNotifications]);
+    const initial = setTimeout(() => void fetchNotifications(), 0);
+    const interval = setInterval(() => void fetchNotifications(), 30000);
 
-  // Polling cada 30 segundos
-  useEffect(() => {
-    const interval = setInterval(() => {
-      fetchNotifications();
-    }, 30000);
-
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(interval);
+    };
   }, [fetchNotifications]);
 
   const value: NotificationsContextType = {

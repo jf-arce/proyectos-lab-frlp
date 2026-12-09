@@ -18,7 +18,9 @@ interface AuthenticatedRequest extends Request {
 @Controller('responsable-laboratorio')
 @UseGuards(JwtAuthGuard)
 export class ResponsableLaboratorioController {
-  constructor(private readonly responsableService: ResponsableLaboratorioService) {}
+  constructor(
+    private readonly responsableService: ResponsableLaboratorioService,
+  ) {}
 
   @Get('me')
   @ApiOperation({ summary: 'Obtener el perfil del responsable logueado' })

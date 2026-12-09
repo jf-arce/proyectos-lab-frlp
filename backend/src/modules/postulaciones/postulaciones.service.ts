@@ -10,6 +10,7 @@ import { DataSource, Repository } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Proyecto } from '@/modules/proyectos/entities/proyecto.entity';
 import { ProyectoEstado } from '@/modules/proyectos/enums/proyectos-estados.enum';
+import { convocatoriaVencida } from '@/modules/proyectos/utils/convocatoria';
 import { AlumnoService } from '@/modules/alumno/alumno.service';
 import {
   POSTULACION_CREADA,
@@ -88,6 +89,20 @@ export class PostulacionesService {
         throw new BadRequestException('La postulación ya fue resuelta');
       }
 
+      const { cupos, id: proyectoId } = postulacion.proyecto;
+      // cupos = 0 significa "sin límite definido"
+      if (dto.estado === PostulacionEstado.ACEPTADA && cupos > 0) {
+        const aceptadas = await manager.count(Postulacion, {
+          where: {
+            proyecto: { id: proyectoId },
+            estado: PostulacionEstado.ACEPTADA,
+          },
+        });
+        if (aceptadas >= cupos) {
+          throw new BadRequestException('No quedan cupos disponibles');
+        }
+      }
+
       postulacion.estado = dto.estado;
       return manager.save(postulacion);
     });
@@ -154,6 +169,12 @@ export class PostulacionesService {
     if (proyecto.estado !== ProyectoEstado.ACTIVO) {
       throw new BadRequestException(
         'El proyecto no está activo y no acepta postulaciones',
+      );
+    }
+
+    if (convocatoriaVencida(proyecto.fechaCierre)) {
+      throw new BadRequestException(
+        'La convocatoria del proyecto está cerrada',
       );
     }
 

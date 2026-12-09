@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { UserPlus } from 'lucide-react';
 import { authService } from '@/services/auth';
-import { Role } from '@/types/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -39,9 +38,12 @@ interface AddResponsableDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export function AddResponsableDialog({ open, onOpenChange }: AddResponsableDialogProps) {
-  const { user } = useAuth();
-  
+export function AddResponsableDialog({
+  open,
+  onOpenChange,
+}: AddResponsableDialogProps) {
+  const { token } = useAuth();
+
   const form = useForm<FormValues>({
     resolver: standardSchemaResolver(schema),
     mode: 'onChange',
@@ -54,22 +56,22 @@ export function AddResponsableDialog({ open, onOpenChange }: AddResponsableDialo
   });
 
   async function onSubmit(values: FormValues) {
-    if (!user?.laboratorioId) {
-      toast.error('No se pudo identificar el laboratorio');
+    if (!token) {
+      toast.error('No hay una sesión activa');
       return;
     }
 
     try {
-      await authService.register({
-        ...values,
-        rol: Role.RESPONSABLE_LABORATORIO,
-        laboratorioId: user.laboratorioId,
-      });
+      await authService.registerResponsable(token, values);
       toast.success('Nuevo responsable registrado correctamente.');
       form.reset();
       onOpenChange(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Error al registrar al responsable');
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : 'Error al registrar al responsable',
+      );
     }
   }
 
@@ -87,14 +89,19 @@ export function AddResponsableDialog({ open, onOpenChange }: AddResponsableDialo
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 py-4">
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-5 py-4"
+          >
             <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="nombre"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">Nombre</FormLabel>
+                    <FormLabel className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">
+                      Nombre
+                    </FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Nombre"
@@ -111,7 +118,9 @@ export function AddResponsableDialog({ open, onOpenChange }: AddResponsableDialo
                 name="apellido"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">Apellido</FormLabel>
+                    <FormLabel className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">
+                      Apellido
+                    </FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Apellido"
@@ -130,7 +139,9 @@ export function AddResponsableDialog({ open, onOpenChange }: AddResponsableDialo
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">Email</FormLabel>
+                  <FormLabel className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">
+                    Email
+                  </FormLabel>
                   <FormControl>
                     <Input
                       type="email"
@@ -149,7 +160,9 @@ export function AddResponsableDialog({ open, onOpenChange }: AddResponsableDialo
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">Contraseña temporal</FormLabel>
+                  <FormLabel className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">
+                    Contraseña temporal
+                  </FormLabel>
                   <FormControl>
                     <PasswordInput
                       placeholder="Mínimo 8 caracteres"
@@ -167,7 +180,9 @@ export function AddResponsableDialog({ open, onOpenChange }: AddResponsableDialo
               className="w-full py-6 mt-4 font-bold shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all"
               disabled={form.formState.isSubmitting}
             >
-              {form.formState.isSubmitting ? 'Registrando...' : 'Registrar Responsable'}
+              {form.formState.isSubmitting
+                ? 'Registrando...'
+                : 'Registrar Responsable'}
               <UserPlus className="ml-2 size-4" />
             </Button>
           </form>

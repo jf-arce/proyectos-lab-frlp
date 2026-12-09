@@ -1,15 +1,5 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsEmail,
-  IsEnum,
-  IsInt,
-  IsString,
-  IsUUID,
-  Min,
-  MinLength,
-  ValidateIf,
-} from 'class-validator';
-import { UserRole } from '@/modules/users/entities/user.entity';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsInt, IsString, Min, MinLength } from 'class-validator';
 
 export class RegisterDto {
   @ApiProperty({ example: 'juan@utn.edu.ar', description: 'Email del usuario' })
@@ -25,10 +15,6 @@ export class RegisterDto {
   @MinLength(8)
   password!: string;
 
-  @ApiProperty({ enum: UserRole, description: 'Rol del usuario en el sistema' })
-  @IsEnum(UserRole)
-  rol!: UserRole;
-
   @ApiProperty({ example: 'Juan', description: 'Nombre del usuario' })
   @IsString()
   nombre!: string;
@@ -37,32 +23,15 @@ export class RegisterDto {
   @IsString()
   apellido!: string;
 
-  // Campos requeridos solo para ALUMNO
-
-  @ApiPropertyOptional({
-    example: '12345',
-    description: 'Legajo universitario (requerido para ALUMNO)',
-  })
-  @ValidateIf((o: RegisterDto) => o.rol === UserRole.ALUMNO)
+  @ApiProperty({ example: '12345', description: 'Legajo universitario' })
   @IsString()
-  legajo?: string;
+  legajo!: string;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     example: 3,
-    description: 'Año de la carrera que está cursando (requerido para ALUMNO)',
+    description: 'Año de la carrera que está cursando',
   })
-  @ValidateIf((o: RegisterDto) => o.rol === UserRole.ALUMNO)
   @IsInt()
   @Min(1)
-  anioEnCurso?: number;
-
-  // Campo requerido solo para RESPONSABLE_LABORATORIO
-
-  @ApiPropertyOptional({
-    example: 'uuid-del-laboratorio',
-    description: 'ID del laboratorio (requerido para RESPONSABLE_LABORATORIO)',
-  })
-  @ValidateIf((o: RegisterDto) => o.rol === UserRole.RESPONSABLE_LABORATORIO)
-  @IsUUID()
-  laboratorioId?: string;
+  anioEnCurso!: number;
 }

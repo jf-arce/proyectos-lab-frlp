@@ -13,18 +13,17 @@ Los dos roles del sistema son:
 
 ### Registro
 
-- Endpoint `POST /auth/register` que acepta `email`, `password` y `role`.
-- Validar formato del email y longitud/complejidad mínima de la contraseña.
+- Endpoint público `POST /auth/register`: **solo crea alumnos**. Acepta `email`, `password`, `nombre`, `apellido`, `legajo` y `anioEnCurso`. Cualquier otro campo (por ejemplo `rol`) se rechaza con `400`.
+- Endpoint `POST /auth/responsables` (rol `RESPONSABLE_LABORATORIO`): un responsable autenticado da de alta a otro para su mismo laboratorio. Acepta `email`, `password`, `nombre` y `apellido`. El `laboratorioId` se toma del token, nunca del body. En el frontend es el diálogo "Agregar responsable".
+- El primer responsable de cada laboratorio se carga con el seed o directamente en la base de datos.
+- Validar formato del email y longitud mínima de la contraseña (8 caracteres).
 - Hashear la contraseña con **bcrypt** antes de persistir (nunca guardar texto plano).
-- Si el rol es `RESPONSABLE_LABORATORIO`:
-    - Registro público: requiere el `laboratoryId` al que se asocia.
-    - Registro por equipo: un responsable autenticado puede registrar a otro nuevo para su mismo laboratorio mediante un diálogo interno de gestión, heredando automáticamente el `laboratoryId`.
 
 ### Login
 
 - Endpoint `POST /auth/login` que acepta `email` y `password`.
 - Verificar que el usuario existe y que el hash coincide.
-- Emitir un **access token JWT** firmado que incluya en el payload: `sub` (userId), `email`, `role`, `nombre`, `apellido` y, si aplica, `laboratoryId`. Vida corta (`15m`).
+- Emitir un **access token JWT** firmado que incluya en el payload: `sub` (userId), `email`, `role`, `nombre`, `apellido` y, si aplica, `laboratorioId`. Vida corta (`15m`).
 - Emitir también un **refresh token** opaco (random de 32 bytes), hasheado con bcrypt y persistido en DB con fecha de expiración (`7d`). Se usa para renovar el access token sin requerir login.
 - Endpoint `POST /auth/refresh` que recibe el refresh token, lo valida contra DB y emite un nuevo access token.
 - Endpoint `POST /auth/logout` que invalida el refresh token en DB.
@@ -50,7 +49,7 @@ Los dos roles del sistema son:
 ```
 auth/
 ├── auth.module.ts
-├── auth.controller.ts       # POST /auth/register, POST /auth/login, POST /auth/refresh, POST /auth/logout
+├── auth.controller.ts       # register, responsables, login, refresh, logout
 ├── auth.service.ts          # lógica de registro, login, refresh y logout
 ├── jwt.strategy.ts          # Passport JWT strategy
 ├── jwt-auth.guard.ts        # guard global de autenticación
@@ -60,6 +59,7 @@ auth/
 │   └── refresh-token.entity.ts
 └── dto/
     ├── register.dto.ts
+    ├── create-responsable-user.dto.ts
     └── login.dto.ts
 ```
 
@@ -108,5 +108,5 @@ REFRESH_TOKEN_EXPIRATION_DAYS=7
 
 - Nunca exponer el `JWT_SECRET` en el código fuente; siempre desde variables de entorno.
 - Usar bcrypt con un salt rounds de al menos 10.
-- Los endpoints de registro y login son los únicos que deben ser públicos; todos los demás requieren `JwtAuthGuard`.
-- El `laboratoryId` del responsable debe venir del token, nunca del body de la request, para evitar escalada de privilegios.
+- Son públicos `register`, `login`, `refresh`, `logout` y la consulta de laboratorios (`GET /laboratorios`); todo lo demás requiere `JwtAuthGuard`.
+- El `laboratorioId` del responsable debe venir del token, nunca del body de la request, para evitar escalada de privilegios.

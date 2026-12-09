@@ -23,7 +23,6 @@ export function RecommendedProjectsSection() {
 
   useEffect(() => {
     if (!token) return;
-    setIsLoading(true);
     projectsService
       .getRecommended(token)
       .then((data) => {
@@ -97,7 +96,10 @@ export function RecommendedProjectsSection() {
       {!isLoading && !error && !hasSkills && (
         <p className="text-sm text-muted-foreground text-center py-8">
           Todavía no cargaste habilidades en tu perfil.{' '}
-          <Link to="/alumno/perfil" className="text-primary font-semibold underline">
+          <Link
+            to="/alumno/perfil"
+            className="text-primary font-semibold underline"
+          >
             Completá tu perfil
           </Link>{' '}
           para recibir recomendaciones personalizadas.
@@ -106,8 +108,8 @@ export function RecommendedProjectsSection() {
 
       {!isLoading && !error && hasSkills && recommendations.length === 0 && (
         <p className="text-sm text-muted-foreground text-center py-8">
-          No encontramos proyectos activos que coincidan con tus habilidades
-          por el momento.
+          No encontramos proyectos activos que coincidan con tus habilidades por
+          el momento.
         </p>
       )}
 

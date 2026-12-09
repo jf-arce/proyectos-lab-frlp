@@ -65,9 +65,6 @@ export class NotificationsService {
   }
 
   async updateEmailEnviado(id: string, emailEnviado: boolean): Promise<void> {
-    await this.notificacionRepository.update(
-      { id },
-      { emailEnviado },
-    );
+    await this.notificacionRepository.update({ id }, { emailEnviado });
   }
 }

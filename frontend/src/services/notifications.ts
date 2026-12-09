@@ -16,7 +16,10 @@ export const notificationsService = {
     return res.json();
   },
 
-  async markAsRead(notificationId: string, token: string): Promise<Notification> {
+  async markAsRead(
+    notificationId: string,
+    token: string,
+  ): Promise<Notification> {
     const res = await fetch(`${API_URL}/notifications/${notificationId}/read`, {
       method: 'PATCH',
       headers: {

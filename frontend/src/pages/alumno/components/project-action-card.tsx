@@ -3,12 +3,22 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
-function formatDate(dateStr: string): string {
+function formatDate(dateStr: string, timeZone?: string): string {
   return new Date(dateStr).toLocaleDateString('es-AR', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone,
   });
+}
+
+// fechaCierre es una fecha sin hora (YYYY-MM-DD) y la convocatoria incluye ese día
+function isExpired(fechaCierre: string | null): boolean {
+  if (!fechaCierre) return false;
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Argentina/Buenos_Aires',
+  }).format(new Date());
+  return fechaCierre < today;
 }
 
 interface ProjectActionCardProps {
@@ -77,6 +87,10 @@ export function ProjectActionCard({
               <CheckCircle2 className="size-4" />
               Ya postulado
             </Button>
+          ) : isExpired(fechaCierre) ? (
+            <Button disabled variant="outline" className="w-full h-12">
+              Convocatoria cerrada
+            </Button>
           ) : (
             <Button
               className="w-full h-12 group"
@@ -96,7 +110,7 @@ export function ProjectActionCard({
 
           {fechaCierre && (
             <p className="text-center mt-4 text-[11px] text-muted-foreground uppercase font-semibold tracking-wider">
-              Cierre de inscripciones: {formatDate(fechaCierre)}
+              Cierre de inscripciones: {formatDate(fechaCierre, 'UTC')}
             </p>
           )}
         </div>
