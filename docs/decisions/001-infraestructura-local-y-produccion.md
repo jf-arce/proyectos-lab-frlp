@@ -42,32 +42,10 @@ Cada desarrollador puede optar por usar el contenedor Docker local **o** un serv
 
 ## Estrategia para producción
 
-Cuando el proyecto esté listo para desplegarse en el servidor de la facultad, los pasos serán:
+**Estado:** implementada. El procedimiento está en [`docs/runbook/despliegue-produccion.md`](../runbook/despliegue-produccion.md).
 
-### 1. Dockerfiles de producción (multi-stage build)
-
-Se crearán Dockerfiles optimizados para producción, distintos a los de desarrollo:
-
-- **Backend:** compilar TypeScript a JavaScript (`npm run build`) y correr solo el `dist/` con Node en una imagen liviana.
-- **Frontend:** compilar el bundle con Vite (`npm run build`) y servirlo con Nginx.
-
-No se crean ahora porque la configuración exacta depende del entorno del servidor y va a cambiar a medida que avance el proyecto.
-
-### 2. `docker-compose.prod.yml`
-
-Se creará un archivo de compose separado que orqueste los 3 servicios (DB + backend + frontend) para producción. El flujo de deploy en el servidor sería:
-
-```bash
-git pull
-docker compose -f docker-compose.prod.yml up --build -d
-```
-
-### 3. Base de datos en producción
-
-Se evaluará entre:
-- **PostgreSQL en el mismo servidor** (contenedor Docker) — simple, sin costo, datos en el propio servidor.
-- **Servicio en la nube** (Neon, Supabase) — más robusto, backups automáticos, sin gestión de infraestructura.
-
-### 4. Variables de entorno de producción
-
-Se inyectarán directamente en el servidor (no se commitea ningún `.env` de producción al repositorio).
+- **Imágenes multi-stage.** El backend se compila y corre solo `dist/` con sus dependencias de producción; el frontend se compila con Vite y se sirve con Nginx.
+- **Un solo origen.** Nginx sirve la SPA y reenvía `/api` al backend, por lo que CORS no interviene.
+- **Base de datos en el mismo servidor.** PostgreSQL en un contenedor sin puerto publicado, con volumen persistente. Se descartó un servicio en la nube para no depender de un tercero ni de un plan pago.
+- **Esquema por migraciones.** El backend ejecuta las pendientes al arrancar (`migrationsRun`).
+- **Variables de entorno.** En `backend/.env.production`, que no se versiona.

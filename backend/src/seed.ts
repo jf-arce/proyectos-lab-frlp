@@ -14,6 +14,19 @@ import { PostulacionEstado } from './modules/postulaciones/enums/postulacion-est
 
 dotenv.config();
 
+const isProduction = process.env.NODE_ENV === 'production';
+// En producción solo se cargan habilidades, laboratorios y responsables
+const withDemoData = !isProduction || process.env.SEED_DEMO === 'true';
+
+function getSeedPassword(): string {
+  const password = process.env.SEED_PASSWORD;
+  if (password) return password;
+  if (isProduction) {
+    throw new Error('Definí SEED_PASSWORD para ejecutar el seed en producción');
+  }
+  return 'password123';
+}
+
 const ds = new DataSource({
   type: 'postgres',
   host: process.env.DB_HOST,
@@ -34,6 +47,7 @@ const ds = new DataSource({
 });
 
 async function seed() {
+  const seedPassword = getSeedPassword();
   await ds.initialize();
   console.log('Conectado a la base de datos.');
 
@@ -111,7 +125,7 @@ async function seed() {
   const userRepo = ds.getRepository(User);
   const respRepo = ds.getRepository(ResponsableLaboratorio);
   const alumnoRepo = ds.getRepository(Alumno);
-  const hashedPassword = await bcrypt.hash('password123', 10);
+  const hashedPassword = await bcrypt.hash(seedPassword, 10);
 
   const responsablesData = [
     {
@@ -158,6 +172,12 @@ async function seed() {
     }
   }
   console.log('Responsables de laboratorio creados/existentes.');
+
+  if (!withDemoData) {
+    await ds.destroy();
+    console.log('\n✓ Seed completado (sin datos de demostración).');
+    return;
+  }
 
   // Alumnos de prueba
   const alumnosData = [
@@ -302,8 +322,9 @@ async function seed() {
   await ds.destroy();
   console.log('\n✓ Seed completado.');
   console.log('\nCredenciales de prueba:');
-  console.log('  Alumno:       alumno@frlp.utn.edu.ar / password123');
-  console.log('  Responsable:  resp.lidic@frlp.utn.edu.ar / password123');
+  console.log('  Alumno:       alumno@frlp.utn.edu.ar');
+  console.log('  Responsable:  resp.lidic@frlp.utn.edu.ar');
+  console.log('  Contraseña:   SEED_PASSWORD (por defecto, password123)');
 }
 
 seed().catch((err) => {
