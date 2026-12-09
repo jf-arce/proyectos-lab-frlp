@@ -1,4 +1,4 @@
-// Genera el informe en .docx y .pdf a partir de contenido.md.
+// Genera la documentación en .docx y .pdf a partir de contenido.md.
 // Requiere el paquete docx, LibreOffice y poppler-utils. Ver README.md.
 const fs = require('fs');
 const os = require('os');
@@ -7,10 +7,9 @@ const { execFileSync } = require('child_process');
 const d = require('docx');
 
 const DIR = __dirname;
-const SALIDA = 'Informe-PS-Portal-Proyectos-Lab';
+const SALIDA = 'Documentacion-Portal-Proyectos-Lab';
 const FUENTE = 'Times New Roman';
 const ANCHO = 8788; // ancho útil en twips (A4 con márgenes 3 y 2,5 cm)
-const AZUL = '0E4680';
 
 const fuente = fs.readFileSync(path.join(DIR, 'contenido.md'), 'utf8').split('\n');
 
@@ -35,16 +34,10 @@ const P = (texto, opts = {}) =>
     ...opts,
   });
 
-const borde = { style: d.BorderStyle.SINGLE, size: 4, color: '808080' };
-const bordes = { top: borde, bottom: borde, left: borde, right: borde };
-
 function celda(texto, ancho, { encabezado = false, unir = false, span, negrita = false } = {}) {
   return new d.TableCell({
     width: { size: ancho, type: d.WidthType.DXA },
     columnSpan: span,
-    borders: bordes,
-    margins: { top: 40, bottom: 40, left: 90, right: 90 },
-    shading: encabezado ? { type: d.ShadingType.CLEAR, fill: 'DCE5F0', color: 'auto' } : undefined,
     children: [
       new d.Paragraph({
         style: 'Celda',
@@ -171,7 +164,6 @@ function construir(paginas) {
         new d.Paragraph({
           heading: nivel === 1 ? d.HeadingLevel.HEADING_1 : d.HeadingLevel.HEADING_2,
           numbering: marca === '#*' ? undefined : { reference: 'titulos', level: nivel - 1 },
-          pageBreakBefore: texto.startsWith('Anexo A'),
           children: [new d.Bookmark({ id, children: [new d.TextRun(texto)] })],
         }),
       );
@@ -195,8 +187,6 @@ function construir(paginas) {
       destino.push(leyenda('Figura', figuras.length, m[2]));
     } else if ((m = l.match(/^\{formula: (.*)\}$/))) {
       destino.push(P(m[1], { style: 'Formula' }));
-    } else if ((m = l.match(/^\{referencia: (.*)\}$/))) {
-      destino.push(P(m[1], { style: 'Referencia' }));
     } else if (l === '```') {
       const codigo = [];
       while (fuente[++i] !== '```') codigo.push(fuente[i]);
@@ -254,7 +244,7 @@ const centrado = (texto, size, extra = {}) =>
   new d.Paragraph({
     style: 'Portada',
     spacing: { before: extra.before ?? 0, after: extra.after ?? 0 },
-    children: [new d.TextRun({ text: texto, size: size * 2, bold: extra.bold, color: extra.color })],
+    children: [new d.TextRun({ text: texto, size: size * 2, bold: extra.bold })],
   });
 
 const portada = () => [
@@ -262,15 +252,15 @@ const portada = () => [
   centrado('Universidad Tecnológica Nacional', 16, { bold: true }),
   centrado('Facultad Regional La Plata', 14),
   centrado('Ingeniería en Sistemas de Información', 14),
-  centrado('Informe Final de Práctica Supervisada', 16, { before: 1100, bold: true }),
-  centrado('Portal de Gestión de Proyectos de Laboratorio', 22, { before: 360, bold: true, color: AZUL }),
+  centrado('Documentación del Proyecto', 16, { before: 1100, bold: true }),
+  centrado('Portal de Gestión de Proyectos de Laboratorio', 22, { before: 360, bold: true }),
   centrado('Publicación de proyectos y postulación en línea para alumnos de la facultad', 13, { before: 160 }),
   centrado('Autores', 12, { before: 1300, bold: true }),
-  centrado('José Francisco Arce Varriano (legajo 31063)', 12),
-  centrado('Joaquín Botteri (legajo [Legajo])', 12),
+  centrado('José Francisco Arce Varriano', 12),
+  centrado('Joaquín Botteri', 12),
   centrado('Tutor', 12, { before: 240, bold: true }),
   centrado('Ricardo Martín Jorge', 12),
-  centrado('5.º año. La Plata, diciembre de 2026', 12, { before: 1000 }),
+  centrado('La Plata, diciembre de 2026', 12, { before: 1000 }),
 ];
 
 const titulo = (size, before, after) => ({
@@ -289,7 +279,6 @@ function documento({ prelim, cuerpo }) {
     children: [
       new d.Paragraph({
         style: 'Encabezado',
-        border: { bottom: { style: d.BorderStyle.SINGLE, size: 6, color: AZUL, space: 4 } },
         children: [new d.TextRun('Portal de Gestión de Proyectos de Laboratorio · UTN FRLP')],
       }),
     ],
@@ -306,7 +295,7 @@ function documento({ prelim, cuerpo }) {
   const derecha = [{ type: d.TabStopType.RIGHT, position: ANCHO, leader: d.LeaderType.DOT }];
 
   return new d.Document({
-    title: 'Informe Final de Práctica Supervisada: Portal de Gestión de Proyectos de Laboratorio',
+    title: 'Documentación del Proyecto: Portal de Gestión de Proyectos de Laboratorio',
     creator: 'José Francisco Arce Varriano, Joaquín Botteri',
     styles: {
       default: {
@@ -323,10 +312,9 @@ function documento({ prelim, cuerpo }) {
         estilo('Figura', { alignment: d.AlignmentType.CENTER, spacing: { line: 240, before: 120, after: 60 } }),
         estilo('Leyenda', { alignment: d.AlignmentType.CENTER, spacing: { line: 240, before: 60, after: 160 } }, { size: 20, italics: true }),
         estilo('Formula', { alignment: d.AlignmentType.CENTER }, { italics: true, size: 22 }),
-        estilo('Referencia', { alignment: d.AlignmentType.LEFT, indent: { left: 567, hanging: 567 } }),
         estilo('Codigo', { alignment: d.AlignmentType.LEFT, spacing: { line: 240, after: 0 }, indent: { left: 284 } }, { font: 'Liberation Mono', size: 17 }),
         estilo('Portada', { alignment: d.AlignmentType.CENTER, spacing: { line: 276, after: 0 } }),
-        estilo('Encabezado', { alignment: d.AlignmentType.RIGHT, spacing: { line: 240, after: 0 } }, { size: 18, color: '555555' }),
+        estilo('Encabezado', { alignment: d.AlignmentType.RIGHT, spacing: { line: 240, after: 0 } }, { size: 18 }),
         estilo('RotuloIndice', { alignment: d.AlignmentType.LEFT, spacing: { before: 240, after: 160 }, keepNext: true }, { size: 32, bold: true }),
         { id: 'TOC3', name: 'toc 3', basedOn: 'Normal', run: { size: 21 }, paragraph: { spacing: { line: 240, after: 20 }, tabStops: derecha, alignment: d.AlignmentType.LEFT } },
         { id: 'TOC1', name: 'toc 1', basedOn: 'Normal', run: { size: 22, bold: true }, paragraph: { spacing: { line: 240, before: 40, after: 0 }, tabStops: derecha, alignment: d.AlignmentType.LEFT } },
@@ -401,7 +389,7 @@ async function generar(paginas, destino) {
 }
 
 (async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'informe-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'documentacion-'));
   const borrador = await generar({}, tmp);
   const paginas = ubicar(borrador.pdf, borrador.partes);
   const final = await generar(paginas, DIR);

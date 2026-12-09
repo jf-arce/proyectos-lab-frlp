@@ -1,10 +1,10 @@
 digraph despliegue {
   graph [fontname="Liberation Serif", dpi=220, bgcolor=white, pad=0.15];
-  node [fontname="Liberation Serif", fontsize=16, shape=box, color="#0E4680", penwidth=1.2, style="filled", fillcolor=white];
-  edge [fontname="Liberation Serif", fontsize=14, color="#333333", arrowsize=0.7];
+  node [fontname="Liberation Serif", fontsize=16, shape=box, color="black", penwidth=1.2, style="filled", fillcolor=white];
+  edge [fontname="Liberation Serif", fontsize=14, color="black", arrowsize=0.7];
   rankdir=LR; ranksep=0.45;
-  nav [label="Navegador", fillcolor="#E8EEF5"];
-  subgraph cluster_srv { label="Servidor con Docker Compose"; fontname="Liberation Serif"; fontsize=16; color="#666666";
+  nav [label="Navegador"];
+  subgraph cluster_srv { label="Servidor con Docker Compose"; fontname="Liberation Serif"; fontsize=16; color="black";
     fe [label="frontend\nNginx :80"];
     be [label="backend\nNode 22 :3000"];
     db [label="db\nPostgreSQL 16"];
