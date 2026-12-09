@@ -175,8 +175,10 @@ export function ResponsableDashboardPage() {
       setApplicants(data);
       // Refresh main proyectos
       fetchProyectos();
-    } catch {
-      toast.error('Error al procesar postulación');
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Error al procesar postulación',
+      );
     } finally {
       setUpdatingApplicationId(null);
     }

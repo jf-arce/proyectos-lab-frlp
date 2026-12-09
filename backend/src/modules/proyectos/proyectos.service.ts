@@ -13,6 +13,7 @@ import { FilterProyectosDto } from './dto/filter-proyectos.dto';
 import { Proyecto } from './entities/proyecto.entity';
 import { ProyectoEstado } from './enums/proyectos-estados.enum';
 import { PostulacionEstado } from '@/modules/postulaciones/enums/postulacion-estado.enum';
+import { fechaDeHoy } from './utils/convocatoria';
 
 @Injectable()
 export class ProyectosService {
@@ -33,7 +34,7 @@ export class ProyectosService {
       descripcion: dto.descripcion,
       cupos: dto.cupos,
       duracion: dto.duracion,
-      fechaCierre: dto.fechaCierre ? new Date(dto.fechaCierre) : null,
+      fechaCierre: dto.fechaCierre || null,
       laboratorio: { id: laboratorioId },
       skills,
     });
@@ -50,7 +51,11 @@ export class ProyectosService {
     // QB sin joins para paginar correctamente sobre proyectos únicos
     const baseQb = this.proyectoRepository
       .createQueryBuilder('proyecto')
-      .where('proyecto.estado = :estado', { estado: ProyectoEstado.ACTIVO });
+      .where('proyecto.estado = :estado', { estado: ProyectoEstado.ACTIVO })
+      .andWhere(
+        '(proyecto.fechaCierre IS NULL OR proyecto.fechaCierre >= :hoy)',
+        { hoy: fechaDeHoy() },
+      );
 
     if (filters.q) {
       baseQb.andWhere(
@@ -144,7 +149,7 @@ export class ProyectosService {
     if (dto.cupos !== undefined) proyecto.cupos = dto.cupos;
     if (dto.duracion !== undefined) proyecto.duracion = dto.duracion;
     if (dto.fechaCierre !== undefined) {
-      proyecto.fechaCierre = dto.fechaCierre ? new Date(dto.fechaCierre) : null;
+      proyecto.fechaCierre = dto.fechaCierre || null;
     }
     if (dto.skillIds !== undefined) {
       proyecto.skills = await this.resolveSkills(dto.skillIds);

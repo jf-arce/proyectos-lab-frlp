@@ -5,6 +5,7 @@ import { Alumno } from '@/modules/alumno/entities/alumno.entity';
 import { Postulacion } from '@/modules/postulaciones/entities/postulacion.entity';
 import { Proyecto } from './entities/proyecto.entity';
 import { ProyectoEstado } from './enums/proyectos-estados.enum';
+import { convocatoriaVencida } from './utils/convocatoria';
 
 export interface ScoredProject {
   score: number;
@@ -53,7 +54,10 @@ export class MatchingService {
 
     // 4. Calcular score y ordenar
     return projects
-      .filter((p) => !appliedProjectIds.has(p.id))
+      .filter(
+        (p) =>
+          !appliedProjectIds.has(p.id) && !convocatoriaVencida(p.fechaCierre),
+      )
       .map((p) => {
         const required = p.skills.length;
         if (required === 0) return { score: 0, project: p };
