@@ -70,6 +70,7 @@ Detalle en [`docs/runbook/despliegue-produccion.md`](docs/runbook/despliegue-pro
 
 ## Documentacion
 
+- Informe final de Practica Supervisada: [`docs/informe-ps/`](docs/informe-ps/)
 - [`docs/architecture.md`](docs/architecture.md) — Stack y estructura del proyecto (backend y frontend)
 - [`docs/project-description.md`](docs/project-description.md) — Descripcion completa, objetivos y alcance
 - [`docs/modelo-de-datos.md`](docs/modelo-de-datos.md) — Modelo de datos y entidades

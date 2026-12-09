@@ -1,0 +1,15 @@
+digraph arquitectura {
+  graph [fontname="Liberation Serif", dpi=220, bgcolor=white, pad=0.15];
+  node [fontname="Liberation Serif", fontsize=16, shape=box, color="#0E4680", penwidth=1.2, style="filled", fillcolor=white];
+  edge [fontname="Liberation Serif", fontsize=14, color="#333333", arrowsize=0.7];
+  rankdir=LR; nodesep=0.45; ranksep=0.5;
+  usuario [label="Navegador\n(alumno o responsable)", fillcolor="#E8EEF5"];
+  spa [label="SPA\nReact 19 + Vite\nservida por Nginx"];
+  api [label="API REST\nNestJS 11\nprefijo /api"];
+  db [label="PostgreSQL 16", shape=cylinder];
+  resend [label="Resend\n(envío de correo)", style="filled,dashed", fillcolor="#F4F4F4"];
+  usuario -> spa [label=" HTTP(S) "];
+  spa -> api [label=" JSON + JWT ", dir=both];
+  api -> db [label=" TypeORM ", dir=both];
+  api -> resend [label=" HTTPS "];
+}

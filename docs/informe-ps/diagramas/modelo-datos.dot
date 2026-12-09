@@ -1,0 +1,29 @@
+digraph der {
+  graph [fontname="Liberation Serif", dpi=220, bgcolor=white, pad=0.1, rankdir=LR, nodesep=0.3, ranksep=0.8];
+  node [fontname="Liberation Serif", fontsize=12, shape=plain];
+  edge [fontname="Liberation Serif", fontsize=11, color="#333333", dir=both, arrowsize=0.8];
+  usuario [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2" COLOR="#0E4680"><TR><TD BGCOLOR="#0E4680"><FONT COLOR="white"><B>usuario</B></FONT></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">email UK</TD></TR><TR><TD ALIGN="LEFT">password</TD></TR><TR><TD ALIGN="LEFT">rol</TD></TR><TR><TD ALIGN="LEFT">created_at</TD></TR></TABLE>>];
+  refresh_token [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2" COLOR="#0E4680"><TR><TD BGCOLOR="#0E4680"><FONT COLOR="white"><B>refresh_token</B></FONT></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">usuario_id FK</TD></TR><TR><TD ALIGN="LEFT">token_hash</TD></TR><TR><TD ALIGN="LEFT">expira_en</TD></TR></TABLE>>];
+  alumno [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2" COLOR="#0E4680"><TR><TD BGCOLOR="#0E4680"><FONT COLOR="white"><B>alumno</B></FONT></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">usuario_id FK</TD></TR><TR><TD ALIGN="LEFT">legajo</TD></TR><TR><TD ALIGN="LEFT">nombre, apellido</TD></TR><TR><TD ALIGN="LEFT">anio_en_curso</TD></TR><TR><TD ALIGN="LEFT">bio, cv_url</TD></TR></TABLE>>];
+  responsable_laboratorio [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2" COLOR="#0E4680"><TR><TD BGCOLOR="#0E4680"><FONT COLOR="white"><B>responsable_laboratorio</B></FONT></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">usuario_id FK</TD></TR><TR><TD ALIGN="LEFT">laboratorio_id FK</TD></TR><TR><TD ALIGN="LEFT">nombre, apellido</TD></TR></TABLE>>];
+  laboratorio [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2" COLOR="#0E4680"><TR><TD BGCOLOR="#0E4680"><FONT COLOR="white"><B>laboratorio</B></FONT></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">nombre</TD></TR><TR><TD ALIGN="LEFT">descripcion</TD></TR><TR><TD ALIGN="LEFT">email_contacto</TD></TR></TABLE>>];
+  proyecto [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2" COLOR="#0E4680"><TR><TD BGCOLOR="#0E4680"><FONT COLOR="white"><B>proyecto</B></FONT></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">laboratorio_id FK</TD></TR><TR><TD ALIGN="LEFT">titulo, descripcion</TD></TR><TR><TD ALIGN="LEFT">estado</TD></TR><TR><TD ALIGN="LEFT">cupos, duracion</TD></TR><TR><TD ALIGN="LEFT">fecha_cierre</TD></TR></TABLE>>];
+  skill [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2" COLOR="#0E4680"><TR><TD BGCOLOR="#0E4680"><FONT COLOR="white"><B>skill</B></FONT></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">nombre</TD></TR><TR><TD ALIGN="LEFT">categoria</TD></TR><TR><TD ALIGN="LEFT">es_predefinida</TD></TR><TR><TD ALIGN="LEFT">creada_por_alumno_id</TD></TR></TABLE>>];
+  alumno_skill [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2" COLOR="#0E4680"><TR><TD BGCOLOR="#0E4680"><FONT COLOR="white"><B>alumno_skill</B></FONT></TD></TR><TR><TD ALIGN="LEFT">alumno_id PK FK</TD></TR><TR><TD ALIGN="LEFT">skill_id PK FK</TD></TR></TABLE>>];
+  proyecto_skill [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2" COLOR="#0E4680"><TR><TD BGCOLOR="#0E4680"><FONT COLOR="white"><B>proyecto_skill</B></FONT></TD></TR><TR><TD ALIGN="LEFT">proyecto_id PK FK</TD></TR><TR><TD ALIGN="LEFT">skill_id PK FK</TD></TR></TABLE>>];
+  postulacion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2" COLOR="#0E4680"><TR><TD BGCOLOR="#0E4680"><FONT COLOR="white"><B>postulacion</B></FONT></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">alumno_id FK</TD></TR><TR><TD ALIGN="LEFT">proyecto_id FK</TD></TR><TR><TD ALIGN="LEFT">estado</TD></TR><TR><TD ALIGN="LEFT">created_at</TD></TR></TABLE>>];
+  notificacion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2" COLOR="#0E4680"><TR><TD BGCOLOR="#0E4680"><FONT COLOR="white"><B>notificacion</B></FONT></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">usuario_id FK</TD></TR><TR><TD ALIGN="LEFT">postulacion_id FK</TD></TR><TR><TD ALIGN="LEFT">tipo, mensaje</TD></TR><TR><TD ALIGN="LEFT">leida, email_enviado</TD></TR></TABLE>>];
+  usuario -> refresh_token [arrowtail=teetee, arrowhead=crowodot];
+  usuario -> alumno [arrowtail=teetee, arrowhead=teeodot];
+  usuario -> responsable_laboratorio [arrowtail=teetee, arrowhead=teeodot];
+  usuario -> notificacion [arrowtail=teetee, arrowhead=crowodot];
+  laboratorio -> responsable_laboratorio [arrowtail=teetee, arrowhead=crowodot];
+  laboratorio -> proyecto [arrowtail=teetee, arrowhead=crowodot];
+  alumno -> postulacion [arrowtail=teetee, arrowhead=crowodot];
+  proyecto -> postulacion [arrowtail=teetee, arrowhead=crowodot];
+  alumno -> alumno_skill [arrowtail=teetee, arrowhead=crowodot];
+  skill -> alumno_skill [arrowtail=teetee, arrowhead=crowodot];
+  proyecto -> proyecto_skill [arrowtail=teetee, arrowhead=crowodot];
+  skill -> proyecto_skill [arrowtail=teetee, arrowhead=crowodot];
+  postulacion -> notificacion [arrowtail=teeodot, arrowhead=crowodot];
+}
