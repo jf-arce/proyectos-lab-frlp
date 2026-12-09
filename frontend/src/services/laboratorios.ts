@@ -2,14 +2,15 @@ import { API_URL } from '@/lib/api';
 import type { Laboratorio } from '@/types/laboratorios';
 
 // GET /laboratorios y GET /laboratorios/:id son endpoints públicos: no requieren token.
-async function request<T>(path: string): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10_000);
 
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {
-      headers: { 'Content-Type': 'application/json' },
+      ...init,
+      headers: { 'Content-Type': 'application/json', ...init.headers },
       signal: controller.signal,
     });
   } catch (err) {
@@ -38,5 +39,16 @@ export const laboratoriosService = {
 
   findOne(id: string): Promise<Laboratorio> {
     return request<Laboratorio>(`/laboratorios/${id}`);
+  },
+
+  updateMine(
+    token: string,
+    data: Pick<Laboratorio, 'descripcion' | 'emailContacto'>,
+  ): Promise<Laboratorio> {
+    return request<Laboratorio>('/laboratorios/me', {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(data),
+    });
   },
 };

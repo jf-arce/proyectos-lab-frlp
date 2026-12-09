@@ -7,7 +7,7 @@ import {
   ChevronUp,
   Moon,
   Sun,
-  User,
+  FlaskConical,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
@@ -98,6 +98,21 @@ export function LabLayout() {
             <PlusCircle className="mr-3 size-5" />
             <span className="text-sm">Crear Proyecto</span>
           </NavLink>
+
+          <NavLink
+            to="/responsable/laboratorio"
+            className={({ isActive }: { isActive: boolean }) =>
+              cn(
+                'group flex items-center rounded-r-full px-6 py-3 transition-transform duration-200',
+                isActive
+                  ? 'bg-primary/10 font-bold text-primary'
+                  : 'text-muted-foreground hover:translate-x-1 hover:bg-muted/50',
+              )
+            }
+          >
+            <FlaskConical className="mr-3 size-5" />
+            <span className="text-sm">Mi laboratorio</span>
+          </NavLink>
         </nav>
 
         <div className="mt-auto px-2">
@@ -131,10 +146,6 @@ export function LabLayout() {
               sideOffset={10}
             >
               <DropdownMenuGroup>
-                <DropdownMenuItem className="gap-2">
-                  <User className="size-4" />
-                  Mi perfil
-                </DropdownMenuItem>
                 <DropdownMenuItem
                   className="gap-2"
                   onClick={() => setIsAddResponsableOpen(true)}
