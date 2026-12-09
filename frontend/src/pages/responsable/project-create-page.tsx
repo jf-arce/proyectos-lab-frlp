@@ -6,7 +6,6 @@ import {
   Calendar,
   Users,
   Plus,
-  Save,
   Send,
   ChevronRight,
   FileText,
@@ -371,35 +370,11 @@ export function ProjectCreatePage() {
                 <Send className="size-4" />
                 {submitting ? 'Publicando...' : 'Publicar Proyecto'}
               </Button>
-
-              <Button
-                variant="outline"
-                type="button"
-                className="h-12 bg-muted/10 text-muted-foreground font-bold rounded-xl border-dashed hover:bg-muted/30 transition-all flex items-center justify-center gap-2"
-              >
-                <Save className="size-4" />
-                Guardar Borrador
-              </Button>
             </div>
             <p className="text-[10px] text-center text-muted-foreground mt-4 px-2 leading-relaxed font-semibold uppercase tracking-tighter opacity-70">
               Al publicar, el proyecto será visible para todos los estudiantes
               en el portal de laboratorios.
             </p>
-          </div>
-
-          {/* Decorative Context Image */}
-          <div className="hidden lg:block rounded-2xl overflow-hidden shadow-smooth relative h-44 group ring-1 ring-border/5">
-            <div className="absolute inset-0 z-10 bg-gradient-to-t from-primary/60 to-transparent"></div>
-            <img
-              alt="Lab Context"
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBC_vBGN4c4TzmzmvqVK301YYTG5esTg5Oh7-o-uuOqyWerREiqY82OdP3zXGQ08HjOkUniss6TuoTphQ6MOoHDs85wmmTaiLYjMjpFb5ForvrER7ei3Dxb0k0wLHMca4V2hx4v7i6OI0ZO8RgpAm2TAmoYNxMIMtmSM4UzCi8gpCqURIdZunutK1P5Q9xeosQ_isQ4ExBPXu585j7Itm5MApu-_Bn4UhL83BCm4LA_wrMWb2RGrGnZHg3fZFccfQhYCUD1wVpgjVIE"
-            />
-            <div className="absolute inset-x-0 bottom-4 z-20 px-6 text-center">
-              <p className="text-white text-xs font-bold leading-tight drop-shadow-sm uppercase tracking-wider">
-                Impulsando el futuro de la ingeniería desde la UTN.
-              </p>
-            </div>
           </div>
         </aside>
       </div>

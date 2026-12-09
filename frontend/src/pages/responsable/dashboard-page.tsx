@@ -8,9 +8,6 @@ import {
   Pencil,
   Ban,
   History,
-  ChevronLeft,
-  ChevronRight,
-  TrendingUp,
   Users,
 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router';
@@ -45,6 +42,7 @@ export function ResponsableDashboardPage() {
   const navigate = useNavigate();
   const [proyectos, setProyectos] = useState<Proyecto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
 
   // Dialog states
   const [selectedProject, setSelectedProject] = useState<Proyecto | null>(null);
@@ -234,6 +232,15 @@ export function ResponsableDashboardPage() {
     0,
   );
 
+  const totalPostulaciones = proyectos.reduce(
+    (acc, p) => acc + (p.postulaciones?.length ?? 0),
+    0,
+  );
+  const searchTerm = search.trim().toLowerCase();
+  const proyectosFiltrados = proyectos.filter((p) =>
+    p.titulo.toLowerCase().includes(searchTerm),
+  );
+
   if (loading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
@@ -274,12 +281,6 @@ export function ResponsableDashboardPage() {
             <div className="rounded-lg bg-primary/10 p-2.5 text-primary">
               <UserPlus className="size-5" />
             </div>
-            <Badge
-              variant="secondary"
-              className="gap-1 font-bold text-[10px] py-0.5"
-            >
-              <TrendingUp className="size-3" /> +15%
-            </Badge>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-black text-primary tracking-tight">
@@ -308,23 +309,22 @@ export function ResponsableDashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Descriptive Image Card */}
-        <div className="group relative h-40 overflow-hidden rounded-xl shadow-smooth ring-1 ring-border/10">
-          <div className="absolute inset-0 z-10 bg-linear-to-t from-primary/80 to-transparent"></div>
-          <img
-            alt="Laboratory atmosphere"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVvzpz3-dIdcr5kl5nhL78d_VR0pR6GAfHhi50nMW_k166mhA7PzzTQHymc_i39D0wpNvlttN2zLS7VGq2ToYuZqeCodY5b7QBdxqYgY-3JNBkpEOJU0_nlafLwrKLsAT2XiTqbXn-K0gVFd4UMzTym2HI_6T5qo-JY-kidHT-lzx64YqJZOLnoPpSCp4WBGruNY6izuDOvDVl_YVF5gEzsnbug2Iiw5cDD_oqJciPOJ2RyDxQjoqvcXjI3UP6St1gsBy7RqMDQw1o"
-          />
-          <div className="absolute bottom-4 left-4 z-20">
-            <p className="text-lg font-bold text-white leading-tight">
-              UTN FRLP
+        {/* Metric Card 3 */}
+        <Card className="shadow-smooth border-none bg-card overflow-hidden">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <div className="rounded-lg bg-primary/10 p-2.5 text-primary">
+              <Users className="size-5" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-black text-primary tracking-tight">
+              {totalPostulaciones}
+            </div>
+            <p className="text-sm font-medium text-muted-foreground mt-1">
+              Postulaciones recibidas
             </p>
-            <p className="text-xs text-blue-100/80 font-medium">
-              Excelencia en Investigación
-            </p>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </section>
 
       {/* Projects Section */}
@@ -338,6 +338,9 @@ export function ResponsableDashboardPage() {
             <Input
               className="pl-9 bg-muted/30 border-none focus-visible:ring-1 focus-visible:ring-primary/30"
               placeholder="Buscar proyecto..."
+              aria-label="Buscar proyecto"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
             />
           </div>
         </div>
@@ -360,7 +363,7 @@ export function ResponsableDashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border/30">
-              {proyectos.length === 0 ? (
+              {proyectosFiltrados.length === 0 ? (
                 <tr>
                   <td
                     colSpan={4}
@@ -370,7 +373,7 @@ export function ResponsableDashboardPage() {
                   </td>
                 </tr>
               ) : (
-                proyectos.map((proyecto) => {
+                proyectosFiltrados.map((proyecto) => {
                   const isClosed = proyecto.estado !== 'ACTIVO';
                   const postCount = proyecto.postulaciones?.length || 0;
                   const firstLetters =
@@ -504,20 +507,12 @@ export function ResponsableDashboardPage() {
             </tbody>
           </table>
         </div>
-        {/* Pagination-like footer */}
+        {/* Footer */}
         {proyectos.length > 0 && (
-          <div className="flex items-center justify-between border-t border-border/30 bg-muted/10 px-8 py-4">
+          <div className="border-t border-border/30 bg-muted/10 px-8 py-4">
             <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/60">
               {proyectos.length} proyectos totales
             </p>
-            <div className="flex gap-1">
-              <Button variant="ghost" size="icon" className="size-8" disabled>
-                <ChevronLeft className="size-4" />
-              </Button>
-              <Button variant="ghost" size="icon" className="size-8">
-                <ChevronRight className="size-4" />
-              </Button>
-            </div>
           </div>
         )}
       </section>
