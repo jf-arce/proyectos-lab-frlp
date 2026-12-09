@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Req,
   UseGuards,
@@ -72,7 +73,8 @@ export class LaboratorioController {
     description: 'Laboratorio obtenido exitosamente.',
     type: Laboratorio,
   })
-  findOne(@Param('id') id: string): Promise<Laboratorio> {
+  @ApiResponse({ status: 404, description: 'Laboratorio no encontrado.' })
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<Laboratorio> {
     return this.laboratorioService.findOne(id);
   }
 }

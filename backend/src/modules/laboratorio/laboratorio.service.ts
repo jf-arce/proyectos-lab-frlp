@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Laboratorio } from './entities/laboratorio.entity';
@@ -17,7 +17,7 @@ export class LaboratorioService {
 
   async findOne(id: string): Promise<Laboratorio> {
     const lab = await this.laboratorioRepository.findOne({ where: { id } });
-    if (!lab) throw new Error('Laboratorio no encontrado');
+    if (!lab) throw new NotFoundException('Laboratorio no encontrado');
     return lab;
   }
 
