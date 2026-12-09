@@ -2,13 +2,14 @@
 skinparam dpi 220
 skinparam defaultFontName "Liberation Serif"
 skinparam shadowing false
+skinparam monochrome true
 skinparam defaultFontSize 17
 skinparam sequence {
- ArrowColor #333333
- LifeLineBorderColor #0E4680
- ParticipantBorderColor #0E4680
+ ArrowColor black
+ LifeLineBorderColor black
+ ParticipantBorderColor black
  ParticipantBackgroundColor white
- ActorBorderColor #0E4680
+ ActorBorderColor black
 }
 actor Alumno
 participant "SPA" as S

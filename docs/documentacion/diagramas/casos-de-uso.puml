@@ -2,17 +2,17 @@
 skinparam dpi 220
 skinparam defaultFontName "Liberation Serif"
 skinparam shadowing false
-skinparam monochrome false
+skinparam monochrome true
 skinparam usecase {
- BorderColor #0E4680
+ BorderColor black
  BackgroundColor white
 }
 skinparam actor {
- BorderColor #0E4680
+ BorderColor black
  BackgroundColor white
 }
 skinparam rectangle {
- BorderColor #666666
+ BorderColor black
  BackgroundColor white
 }
 left to right direction

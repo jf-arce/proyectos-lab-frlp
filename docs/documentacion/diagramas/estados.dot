@@ -1,7 +1,7 @@
 digraph estados {
   graph [fontname="Liberation Serif", dpi=220, bgcolor=white, pad=0.15];
-  node [fontname="Liberation Serif", fontsize=12, shape=box, color="#0E4680", penwidth=1.2, style="filled", fillcolor=white];
-  edge [fontname="Liberation Serif", fontsize=10, color="#333333", arrowsize=0.7];
+  node [fontname="Liberation Serif", fontsize=12, shape=box, color="black", penwidth=1.2, style="filled", fillcolor=white];
+  edge [fontname="Liberation Serif", fontsize=10, color="black", arrowsize=0.7];
   rankdir=LR; nodesep=0.5; ranksep=0.9;
   node [style="rounded,filled"];
   ini [shape=circle, style=filled, fillcolor=black, label="", width=0.18];

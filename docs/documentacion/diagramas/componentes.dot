@@ -1,13 +1,13 @@
 digraph componentes {
   graph [fontname="Liberation Serif", dpi=220, bgcolor=white, pad=0.15];
-  node [fontname="Liberation Serif", fontsize=12, shape=box, color="#0E4680", penwidth=1.2, style="filled", fillcolor=white];
-  edge [fontname="Liberation Serif", fontsize=10, color="#333333", arrowsize=0.7];
+  node [fontname="Liberation Serif", fontsize=12, shape=box, color="black", penwidth=1.2, style="filled", fillcolor=white];
+  edge [fontname="Liberation Serif", fontsize=10, color="black", arrowsize=0.7];
   rankdir=TB; nodesep=0.2; ranksep=0.4; compound=true;
-  subgraph cluster_front { label="Frontend (SPA)"; fontname="Liberation Serif"; color="#999999";
+  subgraph cluster_front { label="Frontend (SPA)"; fontname="Liberation Serif"; color="black";
     rutas [label="Rutas por rol\ny PrivateRoute"]; paginas [label="Páginas y layouts"]; ctx [label="Contexts\n(sesión, perfil,\nnotificaciones)"]; serv [label="Services\n(cliente HTTP)"];
     rutas -> paginas; paginas -> ctx; paginas -> serv; ctx -> serv;
   }
-  subgraph cluster_back { label="Backend (módulos NestJS)"; fontname="Liberation Serif"; color="#999999";
+  subgraph cluster_back { label="Backend (módulos NestJS)"; fontname="Liberation Serif"; color="black";
     auth [label="auth"]; alumno [label="alumno"]; resp [label="responsable-\nlaboratorio"]; lab [label="laboratorio"]; skills [label="skills"];
     proy [label="proyectos\n(incluye matching)"]; post [label="postulaciones"]; notif [label="notifications"]; users [label="users"];
     {rank=same; auth; proy; post}

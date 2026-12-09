@@ -137,3 +137,8 @@ if (!isMatch) {
 ## Referencias
 
 - [Paragraph Security — split token pattern](https://paragonie.com/blog/2017/02/split-tokens-token-based-authentication-protocols-without-side-channels)
+
+## Otras mejoras de seguridad pendientes
+
+- Guardar el refresh token en una cookie `httpOnly` en lugar de `localStorage`, donde cualquier script de la página puede leerlo, y rotarlo en cada renovación.
+- Limitar la cantidad de intentos de inicio de sesión.

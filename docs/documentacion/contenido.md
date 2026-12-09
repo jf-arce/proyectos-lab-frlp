@@ -1,12 +1,12 @@
 #* Resumen
 
-El presente informe documenta la Práctica Supervisada realizada para la carrera de Ingeniería en Sistemas de Información de la Facultad Regional La Plata de la Universidad Tecnológica Nacional. El trabajo consistió en el análisis, diseño, desarrollo y preparación para el despliegue de un portal web que conecta a los alumnos con los proyectos de los laboratorios de la facultad.
+Este documento describe el Portal de Gestión de Proyectos de Laboratorio de la Facultad Regional La Plata de la Universidad Tecnológica Nacional, un sistema web que conecta a los alumnos con los proyectos de los laboratorios de la facultad. Reúne el análisis, los requerimientos, el diseño, la implementación y el procedimiento de despliegue.
 
 Hoy un alumno se entera de los proyectos disponibles y manifiesta su interés por correo electrónico o en persona. El portal centraliza ese contacto inicial: cada laboratorio publica sus proyectos y evalúa las postulaciones, y cada alumno completa su perfil una sola vez, explora la oferta, se postula y sigue el estado de sus solicitudes. El sistema incluye autenticación con dos roles, un motor de recomendaciones basado en habilidades y notificaciones dentro de la plataforma y por correo electrónico.
 
 La solución se implementó como una aplicación de página única en React y una API REST en NestJS sobre PostgreSQL, ambas escritas en TypeScript, y se empaqueta en contenedores Docker. El portal no reemplaza la inscripción oficial a la Práctica Supervisada.
 
-**Palabras clave:** laboratorios universitarios, postulación en línea, aplicación web, API REST, NestJS, React, PostgreSQL, recomendación por habilidades.
+**Palabras clave:** laboratorios universitarios, postulación en línea, aplicación web, API REST, recomendación por habilidades.
 
 {indices}
 
@@ -34,7 +34,7 @@ El alcance es informativo y organizativo. El portal cubre la publicación de pro
 
 ## Organización del documento
 
-El capítulo 2 enuncia los objetivos. Los capítulos 3 a 5 presentan el análisis previo, los requerimientos y los casos de uso. El capítulo 6 describe el diseño y el 7, el desarrollo. El capítulo 8 trata la configuración y el despliegue, y el 9 reúne las conclusiones. Los anexos incluyen el catálogo de la API, las variables de entorno, el procedimiento de instalación y un glosario.
+El capítulo 2 enuncia los objetivos. Los capítulos 3 a 5 presentan el análisis previo, los requerimientos y los casos de uso. El capítulo 6 describe el diseño y el 7, el desarrollo. El capítulo 8 trata la configuración y el despliegue, y el 9 resume el estado actual y el trabajo futuro. Los anexos incluyen el catálogo de la API, las variables de entorno, el procedimiento de instalación y un glosario.
 
 # Objetivos
 
@@ -87,7 +87,7 @@ Se optó por la aplicación web porque es la única alternativa que cubre las do
 
 ## Estudio de factibilidad
 
-**Técnica.** Todas las tecnologías elegidas son de código abierto, tienen documentación abundante y se ejecutan sobre un servidor convencional con Docker. El uso de TypeScript en ambos extremos permitió que las dos personas del equipo trabajaran en cualquier parte del sistema.
+**Técnica.** Todas las tecnologías elegidas son de código abierto, tienen documentación abundante y se ejecutan sobre un servidor convencional con Docker. El uso de TypeScript en ambos extremos permite que una misma persona trabaje en cualquier parte del sistema.
 
 **Operativa.** El sistema replica un proceso conocido con pasos mínimos para cada rol. El alumno se registra por sí mismo; el primer responsable de cada laboratorio se carga al instalar el sistema y los siguientes los incorpora el propio laboratorio.
 
@@ -284,7 +284,7 @@ La autorización se resuelve en el servidor con dos guardas: una verifica el tok
 
 La interfaz usa como color principal el azul institucional y ofrece tema claro y oscuro. Los títulos usan la tipografía Manrope y el texto, Inter. Los componentes se construyen sobre shadcn/ui, que aporta controles accesibles, y la jerarquía visual se logra con superficies y espaciado antes que con bordes. Los estados se muestran siempre con la misma etiqueta de color.
 
-El alumno navega con una barra superior. El responsable cuenta con un menú lateral y un panel de gestión. El diseño está orientado a pantallas de escritorio.
+El alumno navega con una barra superior. El responsable cuenta con un menú lateral y un panel de gestión.
 
 {figura: capturas/inicio-alumno.jpg | Inicio del alumno con proyectos recomendados y exploración | 13.5}
 
@@ -299,18 +299,6 @@ El alumno navega con una barra superior. El responsable cuenta con un menú late
 ## Metodología de trabajo
 
 Se trabajó de forma iterativa e incremental. Cada funcionalidad se desarrolló en una rama propia y se integró a la rama principal mediante un pull request en GitHub. Los mensajes de los cambios siguen mayormente la convención Conventional Commits y la documentación se actualizó junto con el código.
-
-El trabajo se dividió entre las dos personas del equipo. José Arce se ocupó principalmente de la base del proyecto, la autenticación, el perfil del alumno, el sistema de diseño y la exploración y postulación. Joaquín Botteri tuvo a cargo principalmente la gestión de proyectos, el motor de recomendaciones, las notificaciones y las vistas del responsable.
-
-{tabla: Etapas del desarrollo durante 2026 | 18,62,20}
-| Período | Contenido | Pull requests |
-| Abril | Estructura del repositorio, autenticación y perfil en el backend. | 1 y 2 |
-| Abril | Autenticación en el frontend, gestión de proyectos y sistema de diseño. | 3 a 5 |
-| Abril | Recomendaciones, notificaciones y paneles de ambos roles. | 6 a 9 |
-| Abril | Renovación de sesión, detalle de proyecto y alta de responsables. | 10 a 12 |
-| Mayo a julio | Perfil del alumno en la interfaz. | 13 |
-| Julio | Historial de postulaciones, laboratorios, estado en revisión y notificaciones en la plataforma. | 14 a 16 |
-| Diciembre | Ajustes de reglas de negocio y seguridad, y despliegue de producción. | 17 a 19 |
 
 ## Tecnologías utilizadas
 
@@ -375,11 +363,11 @@ El correo se envía de manera asíncrona y, si falla, solo se registra el error.
 
 **Paginación.** Al unir cada proyecto con sus habilidades, una consulta devuelve varias filas por proyecto y los límites dejan de contar proyectos. Se resolvió en dos pasos: primero se obtienen los identificadores de la página que cumple los filtros y luego se cargan esos proyectos con sus relaciones.
 
-**Fechas sin hora.** La fecha de cierre es un día calendario. Se almacena y compara como texto en formato año, mes y día, tomando el día actual en la zona horaria de Argentina, para evitar corrimientos según la zona del servidor.
+**Fechas sin hora.** La fecha de cierre es un día calendario. Se guarda con el tipo `date` y se compara como texto en formato año, mes y día, tomando el día actual en la zona horaria de Argentina, para evitar corrimientos según la zona del servidor.
 
 ## Registro de decisiones
 
-El repositorio conserva registros de decisiones de arquitectura (ADR) sobre la infraestructura local y de producción, el módulo de autenticación, los filtros de proyectos, la sesión en el frontend y la mejora propuesta para la búsqueda de refresh tokens. Cada uno explica el contexto, la opción elegida y su costo.
+El repositorio conserva registros de decisiones de arquitectura (ADR) sobre la infraestructura local y de producción, el módulo de autenticación, los filtros de proyectos y la sesión en el frontend. Cada uno explica el contexto, la opción elegida y su costo.
 
 # Configuración y despliegue
 
@@ -403,68 +391,35 @@ La producción se define con Docker Compose en tres contenedores.
 
 El servidor necesita Docker con Compose y el puerto 80 disponible. El anexo C detalla los pasos. Para actualizar el sistema se descarga la última versión del repositorio y se reconstruyen los contenedores. Antes de abrirlo a los usuarios se recomienda publicar el sitio con HTTPS mediante un proxy delante de Nginx, reemplazar los responsables de ejemplo por los reales y programar respaldos de la base.
 
-# Conclusiones
+# Estado actual y trabajo futuro
 
-## Cumplimiento de los objetivos
+## Funcionalidades disponibles
 
-Se desarrolló un portal que cubre el recorrido completo, desde la publicación de un proyecto hasta la respuesta al alumno.
+El portal cubre el recorrido completo, desde la publicación de un proyecto hasta la respuesta al alumno.
 
-{tabla: Cumplimiento de los objetivos específicos | 45,55}
-| Objetivo | Resultado |
+{tabla: Estado de las funcionalidades | 45,55}
+| Área | Estado |
 | Exploración y postulación para alumnos | Catálogo con filtros, detalle, postulación e historial. |
 | Gestión para responsables | Panel de proyectos, evaluación de postulantes y edición del laboratorio. |
 | Roles y autenticación | Dos roles, JWT con renovación y control de pertenencia. |
 | Recomendaciones | Puntaje por habilidades, visible en el inicio del alumno. |
-| API documentada | API REST separada del cliente, con OpenAPI. |
+| API | API REST separada del cliente, documentada con OpenAPI. |
 | Notificaciones | Avisos en la plataforma y correo al alumno. |
-| Preparación para el despliegue | Contenedores, migraciones y procedimiento documentado. Queda pendiente la instalación en el servidor de la facultad. |
+| Despliegue | Contenedores, migraciones y procedimiento documentado. |
 
-## Dificultades encontradas
+## Trabajo futuro
 
-Las principales dificultades aparecieron en detalles que no se ven en un primer diseño: las condiciones de carrera al evaluar postulaciones, la paginación sobre relaciones muchos a muchos, la carga de relaciones indirectas en TypeORM y el manejo de fechas sin hora entre zonas horarias. También hubo que cerrar diferencias entre lo documentado y lo implementado, como las validaciones de cupo y fecha de cierre y el registro de responsables.
+Sobre la base actual se pueden incorporar las siguientes funcionalidades:
 
-## Aprendizajes
-
-La práctica abarcó el análisis, el diseño, el desarrollo y la preparación del despliegue de un problema elegido por el equipo. Registrar los requerimientos y las decisiones facilitó repartir el trabajo y retomar partes escritas por otra persona. La integración mediante ramas y pull requests ordenó el trabajo en paralelo. En lo técnico, se consolidaron el diseño de API REST, la autenticación basada en tokens, las transacciones y el despliegue con contenedores. También se comprobó que las reglas de negocio deben aplicarse en el servidor, porque ocultar un botón en la interfaz no impide la operación.
-
-## Limitaciones y trabajo futuro
-
-- Agregar un selector a los refresh tokens para localizarlos sin recorrer todas las sesiones.
-- Guardar el refresh token en una cookie httpOnly y rotarlo en cada renovación.
-- Limitar la cantidad de intentos de inicio de sesión.
-- Incorporar la recuperación de contraseña.
-- Permitir subir el currículum como archivo, además del enlace.
-- Entregar las notificaciones en tiempo real.
-- Adaptar la interfaz a teléfonos.
-- Sumar un rol administrador para gestionar laboratorios y responsables desde la plataforma.
-
-#* Referencias
-
-{referencia: Docker Inc. (2026). *Docker documentation*. https://docs.docker.com}
-
-{referencia: Institute of Electrical and Electronics Engineers. (1998). *IEEE Std 830-1998: Recommended practice for software requirements specifications*. IEEE.}
-
-{referencia: Jones, M., Bradley, J. y Sakimura, N. (2015). *RFC 7519: JSON Web Token (JWT)*. Internet Engineering Task Force. https://www.rfc-editor.org/rfc/rfc7519}
-
-{referencia: Meta. (2026). *React documentation*. https://react.dev}
-
-{referencia: NestJS. (2026). *NestJS documentation*. https://docs.nestjs.com}
-
-{referencia: OWASP Foundation. (2026). *OWASP Cheat Sheet Series: Authentication y Password Storage*. https://cheatsheetseries.owasp.org}
-
-{referencia: PostgreSQL Global Development Group. (2026). *PostgreSQL 16 documentation*. https://www.postgresql.org/docs/16/}
-
-{referencia: Pressman, R. S. y Maxim, B. R. (2020). *Software engineering: A practitioner's approach* (9.ª ed.). McGraw-Hill.}
-
-{referencia: Sommerville, I. (2016). *Software engineering* (10.ª ed.). Pearson.}
-
-{referencia: TypeORM. (2026). *TypeORM documentation*. https://typeorm.io}
+- Subida del currículum como archivo, además del enlace.
+- Notificaciones en tiempo real.
+- Rol administrador para gestionar laboratorios y responsables desde la plataforma.
 
 #* Anexo A. Catálogo de endpoints
 
 Todas las rutas llevan el prefijo `/api`. La columna de acceso indica quién puede usarlas; "Sesión" significa cualquier usuario autenticado.
 
-{tabla: Endpoints de la API | 11,39,17,33}
+{tabla: Endpoints de la API | 13,39,16,32}
 | Método | Ruta | Acceso | Función |
 | POST | `/auth/register` | Público | Registrar un alumno |
 | POST | `/auth/login` | Público | Iniciar sesión |
@@ -514,6 +469,7 @@ Todas las rutas llevan el prefijo `/api`. La columna de acceso indica quién pue
 | `CORS_ORIGINS` | Orígenes autorizados |
 | `RESEND_API_KEY`, `RESEND_FROM` | Envío de correo (opcional) |
 | `SEED_PASSWORD` | Contraseña inicial de la carga de datos |
+| `SEED_DEMO` | Con `true`, carga datos de demostración en producción |
 | `HTTP_PORT` | Puerto publicado en producción (80) |
 | `VITE_API_URL` | Dirección de la API para el frontend |
 
@@ -528,7 +484,7 @@ npm run dev:back
 npm run dev:front
 ```
 
-La interfaz queda en `http://localhost:5173` y la API en `http://localhost:3000/api`.
+La interfaz queda en `http://localhost:5173` y la API en `http://localhost:3000/api`. Con el backend en marcha, los datos de ejemplo se cargan con `npm run seed -w backend`.
 
 **Producción.** En el servidor:
 
