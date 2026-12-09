@@ -5,7 +5,9 @@ export function useNotifications() {
   const context = useContext(NotificationsContext);
 
   if (!context) {
-    throw new Error('useNotifications debe ser usado dentro de NotificationsProvider');
+    throw new Error(
+      'useNotifications debe ser usado dentro de NotificationsProvider',
+    );
   }
 
   return context;

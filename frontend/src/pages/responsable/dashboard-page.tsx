@@ -50,7 +50,9 @@ export function ResponsableDashboardPage() {
   const [isEditProjectOpen, setIsEditProjectOpen] = useState(false);
   const [applicants, setApplicants] = useState<Postulacion[]>([]);
   const [loadingApplicants, setLoadingApplicants] = useState(false);
-  const [updatingApplicationId, setUpdatingApplicationId] = useState<string | null>(null);
+  const [updatingApplicationId, setUpdatingApplicationId] = useState<
+    string | null
+  >(null);
 
   // Edit form state
   const [editTitle, setEditTitle] = useState('');

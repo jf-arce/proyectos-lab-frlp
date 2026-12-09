@@ -50,7 +50,7 @@ export function ProjectCreatePage() {
         setLoading(true);
         const data = await skillsService.findAll(token);
         setAvailableSkills(data);
-      } catch (error) {
+      } catch {
         toast.error('No se pudieron cargar las habilidades');
       } finally {
         setLoading(false);
@@ -85,7 +85,7 @@ export function ProjectCreatePage() {
       setNewSkillName('');
       setIsAddingSkill(false);
       toast.success(`Habilidad "${newSkill.nombre}" creada y añadida`);
-    } catch (error) {
+    } catch {
       toast.error('Error al crear la habilidad');
     } finally {
       setCreatingSkill(false);
@@ -117,7 +117,7 @@ export function ProjectCreatePage() {
 
       toast.success('Proyecto publicado exitosamente');
       navigate('/responsable/dashboard');
-    } catch (error) {
+    } catch {
       toast.error('Error al crear el proyecto');
     } finally {
       setSubmitting(false);

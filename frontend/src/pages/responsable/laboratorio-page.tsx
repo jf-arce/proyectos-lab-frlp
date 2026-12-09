@@ -52,9 +52,7 @@ export function LaboratorioPage() {
       })
       .catch((err: unknown) => {
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Error al cargar el laboratorio',
+          err instanceof Error ? err.message : 'Error al cargar el laboratorio',
         );
       })
       .finally(() => setIsLoading(false));

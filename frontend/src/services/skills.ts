@@ -22,7 +22,10 @@ export const skillsService = {
     return res.json();
   },
 
-  async createSkill(data: { nombre: string; categoria?: string }, token: string): Promise<Skill> {
+  async createSkill(
+    data: { nombre: string; categoria?: string },
+    token: string,
+  ): Promise<Skill> {
     const res = await fetch(`${API_URL}/skills`, {
       method: 'POST',
       headers: {

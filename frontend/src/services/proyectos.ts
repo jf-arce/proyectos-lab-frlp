@@ -31,15 +31,18 @@ export const proyectosService = {
         Authorization: `Bearer ${token}`,
       },
     });
-    
+
     if (!res.ok) {
       throw new Error('Error al cargar proyectos');
     }
-    
+
     return res.json();
   },
 
-  async createProject(data: Partial<Proyecto> & { skillIds?: string[] }, token: string): Promise<Proyecto> {
+  async createProject(
+    data: Partial<Proyecto> & { skillIds?: string[] },
+    token: string,
+  ): Promise<Proyecto> {
     if (!token) {
       console.error('CreateProject: Intento de creación sin token');
       throw new Error('No hay sesión activa');
@@ -63,7 +66,11 @@ export const proyectosService = {
     return res.json();
   },
 
-  async updateProjectStatus(id: string, estado: string, token: string): Promise<Proyecto> {
+  async updateProjectStatus(
+    id: string,
+    estado: string,
+    token: string,
+  ): Promise<Proyecto> {
     const res = await fetch(`${API_URL}/projects/${id}/status`, {
       method: 'PATCH',
       headers: {
@@ -80,7 +87,11 @@ export const proyectosService = {
     return res.json();
   },
 
-  async updateProject(id: string, data: Partial<Proyecto> & { skillIds?: string[] }, token: string): Promise<Proyecto> {
+  async updateProject(
+    id: string,
+    data: Partial<Proyecto> & { skillIds?: string[] },
+    token: string,
+  ): Promise<Proyecto> {
     const res = await fetch(`${API_URL}/projects/${id}`, {
       method: 'PUT',
       headers: {
@@ -97,7 +108,10 @@ export const proyectosService = {
     return res.json();
   },
 
-  async getProjectApplications(projectId: string, token: string): Promise<Postulacion[]> {
+  async getProjectApplications(
+    projectId: string,
+    token: string,
+  ): Promise<Postulacion[]> {
     const res = await fetch(`${API_URL}/projects/${projectId}/applications`, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -111,7 +125,11 @@ export const proyectosService = {
     return res.json();
   },
 
-  async updateApplicationStatus(applicationId: string, estado: string, token: string): Promise<Postulacion> {
+  async updateApplicationStatus(
+    applicationId: string,
+    estado: string,
+    token: string,
+  ): Promise<Postulacion> {
     const res = await fetch(`${API_URL}/applications/${applicationId}/status`, {
       method: 'PATCH',
       headers: {
@@ -123,9 +141,11 @@ export const proyectosService = {
 
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData.message || 'Error al actualizar el estado de la postulación');
+      throw new Error(
+        errorData.message || 'Error al actualizar el estado de la postulación',
+      );
     }
 
     return res.json();
-  }
+  },
 };

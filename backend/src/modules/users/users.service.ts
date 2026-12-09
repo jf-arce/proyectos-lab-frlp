@@ -24,9 +24,7 @@ export class UsersService {
     rol: UserRole,
     manager?: EntityManager,
   ): Promise<User> {
-    const repo = manager
-      ? manager.getRepository(User)
-      : this.userRepository;
+    const repo = manager ? manager.getRepository(User) : this.userRepository;
 
     const user = repo.create({ email, password: hashedPassword, rol });
     return repo.save(user);

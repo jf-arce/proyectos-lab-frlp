@@ -11,4 +11,3 @@ import { LaboratorioService } from './laboratorio.service';
   exports: [LaboratorioService],
 })
 export class LaboratorioModule {}
-

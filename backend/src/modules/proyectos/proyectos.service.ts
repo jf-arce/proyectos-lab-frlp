@@ -109,7 +109,9 @@ export class ProyectosService {
     return { data, total };
   }
 
-  async findOneForAlumno(id: string): Promise<Proyecto & { cuposOcupados: number }> {
+  async findOneForAlumno(
+    id: string,
+  ): Promise<Proyecto & { cuposOcupados: number }> {
     const proyecto = await this.proyectoRepository
       .createQueryBuilder('proyecto')
       .leftJoinAndSelect('proyecto.laboratorio', 'laboratorio')
@@ -118,7 +120,10 @@ export class ProyectosService {
         'proyecto.cuposOcupados',
         'proyecto.postulaciones',
         'post',
-        (qb) => qb.where('post.estado = :estado', { estado: PostulacionEstado.ACEPTADA }),
+        (qb) =>
+          qb.where('post.estado = :estado', {
+            estado: PostulacionEstado.ACEPTADA,
+          }),
       )
       .where('proyecto.id = :id', { id })
       .getOne();

@@ -30,9 +30,7 @@ export class MatchingService {
       relations: ['skills'],
     });
 
-    const studentSkillIds = new Set(
-      (alumno?.skills ?? []).map((s) => s.id),
-    );
+    const studentSkillIds = new Set((alumno?.skills ?? []).map((s) => s.id));
 
     // 2. Obtener todos los proyectos ACTIVOS con skills y laboratorio
     const projects = await this.proyectoRepository.find({
@@ -48,9 +46,7 @@ export class MatchingService {
         })
       : [];
 
-    const appliedProjectIds = new Set(
-      applications.map((a) => a.proyecto.id),
-    );
+    const appliedProjectIds = new Set(applications.map((a) => a.proyecto.id));
 
     // 4. Calcular score y ordenar
     return projects

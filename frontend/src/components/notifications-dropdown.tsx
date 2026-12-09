@@ -9,14 +9,22 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { Bell, CheckCheck, Clock, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
+import {
+  Bell,
+  CheckCheck,
+  Clock,
+  AlertCircle,
+  CheckCircle2,
+  ArrowRight,
+} from 'lucide-react';
 import { useNotifications } from '@/hooks/use-notifications';
 import { useAuth } from '@/hooks/use-auth';
 import { Role } from '@/types/auth';
 import { cn } from '@/lib/utils';
 
 export function NotificationsDropdown() {
-  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
+  const { notifications, unreadCount, markAsRead, markAllAsRead } =
+    useNotifications();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
@@ -44,7 +52,10 @@ export function NotificationsDropdown() {
     }
   };
 
-  const handleMarkAsRead = async (notificationId: string, event: React.MouseEvent) => {
+  const handleMarkAsRead = async (
+    notificationId: string,
+    event: React.MouseEvent,
+  ) => {
     event.preventDefault();
     event.stopPropagation();
     await markAsRead(notificationId);
@@ -65,7 +76,9 @@ export function NotificationsDropdown() {
     }
     setIsOpen(false);
     navigate('/responsable/dashboard', {
-      state: { openApplicantsForProjectId: notification.postulacion.proyecto.id },
+      state: {
+        openApplicantsForProjectId: notification.postulacion.proyecto.id,
+      },
     });
   };
 
@@ -87,11 +100,16 @@ export function NotificationsDropdown() {
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-96 max-h-96 overflow-hidden flex flex-col p-0">
+      <DropdownMenuContent
+        align="end"
+        className="w-96 max-h-96 overflow-hidden flex flex-col p-0"
+      >
         {/* Header */}
         <div className="px-4 py-3 border-b border-border/40 bg-muted/30">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-foreground">Notificaciones</h3>
+            <h3 className="text-sm font-bold text-foreground">
+              Notificaciones
+            </h3>
             {unreadCount > 0 && (
               <Button
                 variant="ghost"
@@ -145,10 +163,13 @@ export function NotificationsDropdown() {
                       <div className="flex items-center gap-2 mt-1">
                         <Clock className="size-3 text-muted-foreground" />
                         <span className="text-xs text-muted-foreground">
-                          {formatDistanceToNow(new Date(notification.createdAt), {
-                            addSuffix: true,
-                            locale: es,
-                          })}
+                          {formatDistanceToNow(
+                            new Date(notification.createdAt),
+                            {
+                              addSuffix: true,
+                              locale: es,
+                            },
+                          )}
                         </span>
                       </div>
 
@@ -160,7 +181,9 @@ export function NotificationsDropdown() {
                               variant="secondary"
                               size="sm"
                               className="h-auto px-1.5 py-1 text-xs font-semibold"
-                              onClick={() => handleReviewApplication(notification)}
+                              onClick={() =>
+                                handleReviewApplication(notification)
+                              }
                             >
                               Revisar postulación
                               <ArrowRight className="size-3.5 ml-1" />
@@ -173,7 +196,9 @@ export function NotificationsDropdown() {
                             variant="ghost"
                             size="sm"
                             className="h-auto px-1.5 py-1 text-xs font-semibold text-primary hover:bg-primary/10"
-                            onClick={(e) => handleMarkAsRead(notification.id, e)}
+                            onClick={(e) =>
+                              handleMarkAsRead(notification.id, e)
+                            }
                           >
                             <CheckCheck className="size-3.5 mr-1" />
                             Marcar como leída
