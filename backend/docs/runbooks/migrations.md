@@ -11,7 +11,11 @@ Las migraciones se generan desde el código TypeScript usando `data-source.ts` c
 
 ## Generar una migración
 
-Luego de modificar o crear una entidad, generar la migración correspondiente:
+Luego de modificar o crear una entidad:
+
+1. `npm run build`, porque `data-source.ts` lee las entidades desde `dist/`.
+2. Apuntar `DB_NAME` a una base que tenga solo las migraciones anteriores aplicadas. La base de desarrollo no sirve: `synchronize` ya la dejó igual a las entidades y no habría diferencias.
+3. Generar la migración:
 
 ```bash
 npm run migration:generate -- src/migrations/<NombreMigration>

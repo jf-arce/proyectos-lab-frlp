@@ -38,6 +38,7 @@ proyectos-lab-frlp/
 │   ├── decisions/               # Architecture Decision Records (ADRs)
 │   └── runbook/                 # Operational guides
 ├── docker-compose.yml          # PostgreSQL only
+├── docker-compose.prod.yml     # db + backend + frontend (ver runbook de despliegue)
 └── package.json                # npm workspace root
 ```
 

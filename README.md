@@ -58,6 +58,16 @@ npm run dev:front   # http://localhost:5173
 | `npm run docker:up` | Levanta el contenedor de PostgreSQL |
 | `npm run docker:down` | Detiene el contenedor de PostgreSQL |
 
+## Produccion
+
+```bash
+cp backend/.env.production.example backend/.env.production  # completar
+docker compose -f docker-compose.prod.yml up --build -d
+docker compose -f docker-compose.prod.yml exec backend npm run seed:prod
+```
+
+Detalle en [`docs/runbook/despliegue-produccion.md`](docs/runbook/despliegue-produccion.md).
+
 ## Documentacion
 
 - [`docs/architecture.md`](docs/architecture.md) — Stack y estructura del proyecto (backend y frontend)
