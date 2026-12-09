@@ -60,7 +60,7 @@ proyectos-lab-frlp/
 - **Styling:** Tailwind CSS 4
 - **UI Components:** shadcn/ui (Radix UI primitives)
 - **Icons:** Lucide React
-- **Font:** Geist Variable
+- **Fonts:** Manrope Variable (títulos) e Inter (texto)
 
 ### Infrastructure
 - **Local DB:** Docker (PostgreSQL 16 on port 5433)

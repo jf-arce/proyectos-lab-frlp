@@ -35,7 +35,7 @@ Resultado ordenado: C (100%) → A (67%) → B (0%).
 
 | Método | Ruta | Auth | Descripción |
 |--------|------|------|-------------|
-| `GET` | `/projects/recommended` | ALUMNO | Proyectos activos ordenados por score de compatibilidad |
+| `GET` | `/projects/recommended` | ALUMNO | Proyectos activos, con convocatoria vigente y sin postulación previa, ordenados por score de compatibilidad |
 
 La respuesta incluye el score junto a los datos del proyecto:
 
@@ -91,7 +91,7 @@ async getRecommendations(userId: string): Promise<ScoredProject[]> {
   const appliedProjectIds = new Set(applications.map(a => a.project.id));
 
   return projects
-    .filter(p => !appliedProjectIds.has(p.id))
+    .filter(p => !appliedProjectIds.has(p.id) && !convocatoriaVencida(p.fechaCierre))
     .map(p => {
       const required = p.skills.length;
       if (required === 0) return { score: 0, project: p };

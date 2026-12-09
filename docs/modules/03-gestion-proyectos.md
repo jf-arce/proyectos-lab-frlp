@@ -4,7 +4,7 @@
 
 Permite a los responsables de laboratorio publicar, editar y administrar los proyectos de su laboratorio. Es el módulo que alimenta de contenido a toda la plataforma: sin proyectos publicados, los alumnos no tienen nada que explorar ni a qué postularse.
 
-Cada responsable solo puede gestionar los proyectos del laboratorio al que está vinculado (el `laboratoryId` proviene del JWT, no del request).
+Cada responsable solo puede gestionar los proyectos del laboratorio al que está vinculado (el `laboratorioId` proviene del JWT, no del request).
 
 ## Funcionalidades a implementar
 
@@ -53,7 +53,7 @@ Al cambiar el estado de una postulación (incluida la entrada a `EN_REVISION`), 
 ### Control de acceso
 
 - Un responsable **solo puede editar, eliminar o ver las postulaciones** de proyectos que pertenecen a su propio laboratorio.
-- Validar en el servicio que `project.laboratoryId === user.laboratoryId`; si no coincide, lanzar `ForbiddenException`.
+- Validar en el servicio que `project.laboratorioId === user.laboratorioId`; si no coincide, lanzar `ForbiddenException`.
 
 ## Estructura de código sugerida
 
@@ -167,7 +167,6 @@ pages/
 └── responsable/
     ├── manage-projects-page.tsx     # panel principal del responsable
     ├── project-form-page.tsx        # crear / editar proyecto
-    └── project-applications-page.tsx  # ver postulaciones de un proyecto
 
 components/responsable/
 ├── project-card.tsx                 # tarjeta de proyecto en el dashboard
@@ -175,17 +174,23 @@ components/responsable/
 └── skills-selector.tsx              # selector de habilidades requeridas
 ```
 
-## Entidad: `Laboratory`
+## Entidad: `Laboratorio`
 
-Los laboratorios son entidades de referencia, generalmente precargadas (seed). Cada responsable queda vinculado a uno al registrarse.
+Los laboratorios se precargan con el seed. Cada responsable edita la descripción y el email de contacto del suyo desde "Mi laboratorio" (`/responsable/laboratorio`).
+
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| `GET` | `/laboratorios` | pública | Listado |
+| `GET` | `/laboratorios/:id` | pública | Detalle (`404` si no existe) |
+| `PATCH` | `/laboratorios/me` | RESPONSABLE_LABORATORIO | Editar `descripcion` y `emailContacto` del laboratorio propio |
 
 ```
-src/modules/laboratorios/
-├── laboratorios.module.ts
-├── laboratorios.controller.ts   # GET /laboratorios (listado público para registro)
-├── laboratorios.service.ts
-└── entities/
-    └── laboratorio.entity.ts    # { id, nombre, descripcion, emailContacto }
+src/modules/laboratorio/
+├── laboratorio.module.ts
+├── laboratorio.controller.ts
+├── laboratorio.service.ts
+├── dto/update-laboratorio.dto.ts
+└── entities/laboratorio.entity.ts    # { id, nombre, descripcion, emailContacto }
 ```
 
 ## Consideraciones

@@ -13,7 +13,7 @@
 
 ```ts
 {
-  user: JwtPayload | null   // sub, email, role, nombre, apellido, laboratoryId
+  user: JwtPayload | null   // sub, email, role, nombre, apellido, laboratorioId
   token: string | null      // access token en memoria
   isLoading: boolean        // true mientras se restaura la sesión al montar
   login(email, password)    // retorna JwtPayload (para navegar por rol sin esperar re-render)

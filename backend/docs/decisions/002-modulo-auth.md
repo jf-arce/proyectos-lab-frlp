@@ -37,15 +37,14 @@ El refresh token implica una sesión persistida en base de datos. En el registro
 
 ---
 
-### 3. `laboratorio_id` como columna temporal en `usuario`
+### 3. `laboratorioId` en el payload del JWT
 
-El modelo de datos define una entidad `RESPONSABLE_LABORATORIO` separada con la FK `laboratorio_id`. Sin embargo, ese módulo de perfiles no está implementado aún. Para que el JWT pueda incluir el `laboratorioId` en el payload desde el primer login, se agregó una columna nullable `laboratorio_id` directamente en la tabla `usuario`.
+El laboratorio de un responsable se guarda en la entidad `responsable_laboratorio` (FK `laboratorio_id`). `AuthService` la consulta al hacer login y al renovar el token, e incluye `laboratorioId` en el payload.
 
-**Por qué no esperar al módulo de perfiles:**
-El `laboratorioId` en el JWT es un requisito de seguridad: los endpoints del responsable deben obtener el laboratorio desde el token, nunca del body del request, para evitar escalada de privilegios. Sin este campo en el JWT, los endpoints futuros no podrían validar que el responsable solo gestiona su propio laboratorio.
+**Por qué en el token:**
+Los endpoints del responsable deben obtener el laboratorio del token, nunca del body de la request, para evitar escalada de privilegios.
 
-**Costo de la decisión:**
-Cuando se implemente el módulo de perfiles (`RESPONSABLE_LABORATORIO`), se migrará este campo a la tabla correspondiente y el JWT strategy cargará el `laboratorioId` desde la relación en DB en lugar de leerlo del payload.
+> Originalmente existió una columna temporal `laboratorio_id` en `usuario`, reemplazada al implementar `responsable_laboratorio`.
 
 ---
 
@@ -122,6 +121,5 @@ secretOrKey: configService.getOrThrow<string>('JWT_SECRET'),
 | Limitación | Impacto | Solución futura |
 |---|---|---|
 | Lookup de refresh token por iteración con bcrypt | O(n) en cantidad de sesiones activas | Agregar columna `selector` (primeros 8 bytes en texto plano) para hacer `WHERE selector = $1` antes del bcrypt compare |
-| `laboratorio_id` en tabla `usuario` | Duplica lógica con la entidad `RESPONSABLE_LABORATORIO` | Migrar al módulo de perfiles cuando se implemente; cargar desde relación en DB en `JwtStrategy.validate()` |
 | Refresh token no se rota en `/auth/refresh` | El token anterior sigue siendo válido tras un refresh | Implementar token rotation: eliminar el token viejo y emitir uno nuevo en la misma operación |
 | Sin rate limiting en endpoints de auth | Vulnerable a fuerza bruta en `/auth/login` | Agregar `@nestjs/throttler` con límite de intentos por IP |
